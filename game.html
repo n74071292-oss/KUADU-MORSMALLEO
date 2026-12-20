@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Cyber-Code Arena: You vs CPU</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+  body { overflow: hidden; background: #05050a; color: #00f3ff; user-select: none; }
+  #canvas-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+  #ui-layer { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+  .hud-top { display: flex; justify-content: space-between; align-items: center; background: rgba(5, 10, 20, 0.8); border: 1px solid #00f3ff; padding: 15px 25px; border-radius: 4px; box-shadow: 0 0 15px rgba(0, 243, 255, 0.2); }
+  .health-box { width: 35%; }
+  .health-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+  .bar-bg { width: 100%; height: 12px; background: #111; border: 1px solid #333; }
+  .bar-fill { height: 100%; transition: width 0.3s ease; }
+  #player-hp { background: #00f3ff; width: 100%; box-shadow: 0 0 10px #00f3ff; }
+  #cpu-hp { background: #ff0055; width: 100%; box-shadow: 0 0 10px #ff0055; }
+  .center-status { text-align: center; font-size: 18px; font-weight: bold; color: #fff; text-shadow: 0 0 10px #fff; }
+  .workspace { display: flex; justify-content: space-between; align-items: flex-end; height: 52%; gap: 20px; }
+  .panel { pointer-events: auto; background: rgba(8, 12, 24, 0.88); border: 1px solid #00f3ff; border-radius: 4px; padding: 15px; display: flex; flex-direction: column; height: 100%; backdrop-filter: blur(4px); }
+  .player-panel { width: 55%; box-shadow: 0 0 20px rgba(0, 243, 255, 0.15); }
+  .cpu-panel { width: 40%; border-color: #ff0055; color: #ff0055; box-shadow: 0 0 20px rgba(255, 0, 85, 0.15); }
+  .panel-header { font-size: 14px; font-weight: bold; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  #prompt-box { font-size: 13px; color: #e0e0e0; margin-bottom: 10px; line-height: 1.4; background: rgba(0,0,0,0.5); padding: 10px; border-left: 3px solid #00f3ff; }
+  textarea { flex-grow: 1; background: #03050a; color: #00ff88; border: 1px solid #1a2a40; padding: 10px; font-size: 14px; resize: none; outline: none; line-height: 1.5; }
+  textarea:focus { border-color: #00f3ff; }
+  .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  button { background: #00f3ff; color: #05050a; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+  button:hover { background: #fff; box-shadow: 0 0 15px #00f3ff; }
+  #console-out { font-size: 12px; color: #ffcc00; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cpu-terminal { flex-grow: 1; background: #0a0306; color: #ff3377; border: 1px solid #3d0c1e; padding: 10px; font-size: 13px; overflow: hidden; white-space: pre-wrap; line-height: 1.4; }
+  .cpu-progress-bg { width: 100%; height: 6px; background: #220510; margin-top: 10px; }
+  #cpu-compile-bar { width: 0%; height: 100%; background: #ff0055; transition: width 0.1s linear; }
+  #overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(5, 5, 10, 0.92); z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  #overlay h1 { font-size: 42px; margin-bottom: 10px; text-shadow: 0 0 20px #00f3ff; }
+  #overlay p { color: #aaa; margin-bottom: 25px; max-width: 500px; line-height: 1.6; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<div id="ui-layer">
+  <div class="hud-top">
+    <div class="health-box">
+      <div class="health-label"><span>PLAYER NODE</span><span id="player-hp-text">100%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="player-hp"></div></div>
+    </div>
+    <div class="center-status" id="round-indicator">ROUND 1 / 5</div>
+    <div class="health-box">
+      <div class="health-label" style="color:#ff0055"><span>CPU MAINFRAME</span><span id="cpu-hp-text">100%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="cpu-hp"></div></div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="panel player-panel">
+      <div class="panel-header"><span>TERMINAL // INPUT</span><span id="difficulty-tag">ALGO-LV1</span></div>
+      <div id="prompt-box">Loading challenge...</div>
+      <textarea id="code-editor" spellcheck="false"></textarea>
+      <div class="controls">
+        <div id="console-out">Awaiting execution...</div>
+        <button id="run-btn">COMPILE & FIRE [CTRL+ENTER]</button>
+      </div>
+    </div>
+
+    <div class="panel cpu-panel">
+      <div class="panel-header"><span>CPU THREAD // NEURAL NET</span><span>ACTIVE</span></div>
+      <div id="cpu-terminal">Initializing heuristics...</div>
+      <div class="cpu-progress-bg"><div id="cpu-compile-bar"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <h1 id="overlay-title">CYBER-CODE 3D</h1>
+  <p id="overlay-desc">Out-code the CPU mainframe in real-time. Solve algorithmic functions to launch plasma attacks. If the CPU finishes compiling before you, your core takes damage.</p>
+  <button id="start-btn">INITIALIZE ARENA</button>
+</div>
+
+<script src="https://cloudflare.com"></script>
+<script>
+const challenges = [
+  {
+    level: "ALGO-LV1",
+    prompt: "Return the sum of all even numbers in the array `arr`.",
+    template: "function solve(arr) {\n  \n}",
+    fnName: "solve",
+    tests: [
+      { in: [[1, 2, 3, 4, 5, 6]], out: 12 },
+      { in: [[10, 15, 20]], out: 30 },
+      { in: [[1, 3, 5]], out: 0 }
+    ],
+    cpuSolution: "function solve(arr) {\n  return arr.filter(n => n % 2 === 0).reduce((a, b) => a + b, 0);\n}",
+    cpuTime: 18000
+  },
+  {
+    level: "ALGO-LV2",
+    prompt: "Return the first non-repeating character in string `s`. Return `null` if none exists.",
+    template: "function solve(s) {\n  \n}",
+    fnName: "solve",
+    tests: [
+      { in: ["swiss"], out: "w" },
+      { in: ["racecars"], out: "e" },
+      { in: ["aabbcc"], out: null }
+    ],
+    cpuSolution: "function solve(s) {\n  for (let c of s) {\n    if (s.indexOf(c) === s.lastIndexOf(c)) return c;\n  }\n  return null;\n}",
+    cpuTime: 24000
+  },
+  {
+    level: "ALGO-LV3",
+    prompt: "Given an array of integers `nums` and a target `t`, return indices of the two numbers that add up to `t`.",
+    template: "function solve(nums, t) {\n  \n}",
+    fnName: "solve",
+    tests: [
+      { in: [[2, 7, 11, 15], 9], out: [0, 1] },
+      { in: [[3, 2, 4], 6], out: [1, 2] }
+    ],
+    cpuSolution: "function solve(nums, t) {\n  const map = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    if (map.has(t - nums[i])) return [map.get(t - nums[i]), i];\n    map.set(nums[i], i);\n  }\n}",
+    cpuTime: 28000
+  },
+  {
+    level: "ALGO-LV4",
+    prompt: "Return `true` if string `s` has balanced parentheses `()`, brackets `[]`, and braces `{}`.",
+    template: "function solve(s) {\n  \n}",
+    fnName: "solve",
+    tests: [
+      { in: ["({[]})"], out: true },
+      { in: ["([)]"], out: false },
+      { in: ["{[]}"], out: true }
+    ],
+    cpuSolution: "function solve(s) {\n  const st = [], m = {')':'(',']':'[','}':'{'};\n  for (let c of s) {\n    if (m[c]) { if (st.pop() !== m[c]) return false; }\n    else st.push(c);\n  }\n  return st.length === 0;\n}",
+    cpuTime: 34000
+  },
+  {
+    level: "ALGO-LV5",
+    prompt: "Find the maximum subarray sum (contiguous) within an array of integers `arr`.",
+    template: "function solve(arr) {\n  \n}",
+    fnName: "solve",
+    tests: [
+      { in: [[-2,1,-3,4,-1,2,1,-5,4]], out: 6 },
+      { in: [[5,4,-1,7,8]], out: 23 }
+    ],
+    cpuSolution: "function solve(arr) {\n  let max = arr[0], cur = arr[0];\n  for (let i = 1; i < arr.length; i++) {\n    cur = Math.max(arr[i], cur + arr[i]);\n    max = Math.max(max, cur);\n  }\n  return max;\n}",
+    cpuTime: 32000
+  }
+];
+
+let state = {
+  playerHp: 100,
+  cpuHp: 100,
+  round: 0,
+  active: false,
+  cpuProgress: 0,
+  lastTime: 0
+};
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x05050a, 0.035);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 6, 14);
+camera.lookAt(0, 1, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+const gridHelper = new THREE.GridHelper(60, 60, 0x00f3ff, 0x111a2e);
+scene.add(gridHelper);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+const pointLight = new THREE.PointLight(0x00f3ff, 2, 50);
+pointLight.position.set(0, 10, 0);
+scene.add(pointLight);
+
+const playerGeo = new THREE.OctahedronGeometry(1.5, 1);
+const playerMat = new THREE.MeshStandardMaterial({ color: 0x00f3ff, wireframe: true, emissive: 0x006688 });
+const playerCore = new THREE.Mesh(playerGeo, playerMat);
+playerCore.position.set(-6, 2.5, 0);
+scene.add(playerCore);
+
+const cpuGeo = new THREE.IcosahedronGeometry(1.8, 1);
+const cpuMat = new THREE.MeshStandardMaterial({ color: 0xff0055, wireframe: true, emissive: 0x880022 });
+const cpuCore = new THREE.Mesh(cpuGeo, cpuMat);
+cpuCore.position.set(6, 2.5, 0);
+scene.add(cpuCore);
+
+const projectiles = [];
+const particles = [];
+
+function spawnProjectile(fromPlayer) {
+  const geo = new THREE.SphereGeometry(0.35, 8, 8);
+  const mat = new THREE.MeshBasicMaterial({ color: fromPlayer ? 0x00f3ff : 0xff0055 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(fromPlayer ? playerCore.position : cpuCore.position);
+  scene.add(mesh);
+  projectiles.push({ mesh, fromPlayer, target: fromPlayer ? cpuCore.position : playerCore.position });
+}
+
+function spawnExplosion(pos, color) {
+  for (let i = 0; i < 25; i++) {
+    const geo = new THREE.BoxGeometry(0.15, 0.15, 0.15);
+    const mat = new THREE.MeshBasicMaterial({ color });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.copy(pos);
+    const vel = new THREE.Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4);
+    scene.add(mesh);
+    particles.push({ mesh, vel, life: 1.0 });
+  }
+}
+
+let shakeIntensity = 0;
+
+function animate(time) {
+  requestAnimationFrame(animate);
+  const dt = time - state.lastTime;
+  state.lastTime = time;
+
+  playerCore.rotation.y += 0.015;
+  playerCore.rotation.x += 0.008;
+  cpuCore.rotation.y -= 0.015;
+  cpuCore.rotation.z += 0.01;
+
+  gridHelper.position.z = (time * 0.002) % 1;
+
+  if (state.active) {
+    const currentChal = challenges[state.round];
+    state.cpuProgress += dt / currentChal.cpuTime;
+    const pct = Math.min(state.cpuProgress * 100, 100);
+    document.getElementById('cpu-compile-bar').style.width = pct + '%';
+
+    const codeLen = Math.floor(currentChal.cpuSolution.length * state.cpuProgress);
+    document.getElementById('cpu-terminal').textContent = currentChal.cpuSolution.substring(0, codeLen) + "█";
+
+    if (state.cpuProgress >= 1) {
+      state.cpuProgress = 0;
+      spawnProjectile(false);
+      damagePlayer(25);
+    }
+  }
+
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    const dir = new THREE.Vector3().subVectors(p.target, p.mesh.position).normalize();
+    p.mesh.position.add(dir.multiplyScalar(0.5));
+    if (p.mesh.position.distanceTo(p.target) < 0.6) {
+      spawnExplosion(p.target, p.fromPlayer ? 0x00f3ff : 0xff0055);
+      shakeIntensity = 0.4;
+      scene.remove(p.mesh);
+      projectiles.splice(i, 1);
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.mesh.position.add(pt.vel);
+    pt.life -= 0.03;
+    pt.mesh.scale.setScalar(Math.max(pt.life, 0));
+    if (pt.life <= 0) {
+      scene.remove(pt.mesh);
+      particles.splice(i, 1);
+    }
+  }
+
+  if (shakeIntensity > 0) {
+    camera.position.x = (Math.random() - 0.5) * shakeIntensity;
+    camera.position.y = 6 + (Math.random() - 0.5) * shakeIntensity;
+    shakeIntensity -= 0.02;
+  } else {
+    camera.position.set(0, 6, 14);
+  }
+
+  renderer.render(scene, camera);
+}
+
+function loadRound(idx) {
+  if (idx >= challenges.length || state.cpuHp <= 0) {
+    endGame(true);
+    return;
+  }
+  const c = challenges[idx];
+  document.getElementById('round-indicator').textContent = `ROUND ${idx + 1} / ${challenges.length}`;
+  document.getElementById('difficulty-tag').textContent = c.level;
+  document.getElementById('prompt-box').textContent = c.prompt;
+  document.getElementById('code-editor').value = c.template;
+  document.getElementById('console-out').textContent = "Awaiting execution...";
+  document.getElementById('console-out').style.color = "#ffcc00";
+  state.cpuProgress = 0;
+}
+
+function updateHpBars() {
+  document.getElementById('player-hp').style.width = Math.max(0, state.playerHp) + '%';
+  document.getElementById('player-hp-text').textContent = Math.max(0, state.playerHp) + '%';
+  document.getElementById('cpu-hp').style.width = Math.max(0, state.cpuHp) + '%';
+  document.getElementById('cpu-hp-text').textContent = Math.max(0, state.cpuHp) + '%';
+}
+
+function damagePlayer(amt) {
+  state.playerHp -= amt;
+  updateHpBars();
+  if (state.playerHp <= 0) endGame(false);
+}
+
+function damageCpu(amt) {
+  state.cpuHp -= amt;
+  updateHpBars();
+  if (state.cpuHp <= 0) endGame(true);
+}
+
+function evaluateCode() {
+  if (!state.active) return;
+  const userCode = document.getElementById('code-editor').value;
+  const c = challenges[state.round];
+  const outEl = document.getElementById('console-out');
+
+  try {
+    const userFn = new Function(`${userCode}; return ${c.fnName};`)();
+    for (let t of c.tests) {
+      const res = userFn(...JSON.parse(JSON.stringify(t.in)));
+      if (JSON.stringify(res) !== JSON.stringify(t.out)) {
+        outEl.style.color = "#ff0055";
+        outEl.textContent = `FAIL: Input ${JSON.stringify(t.in)} -> Expected ${JSON.stringify(t.out)}, got ${JSON.stringify(res)}`;
+        return;
+      }
+    }
+    outEl.style.color = "#00ff88";
+    outEl.textContent = "SUCCESS: Payload compiled! Launching strike...";
+    spawnProjectile(true);
+    damageCpu(20);
+    state.round++;
+    setTimeout(() => { if (state.active) loadRound(state.round); }, 800);
+  } catch (err) {
+    outEl.style.color = "#ff0055";
+    outEl.textContent = `SYNTAX/RUNTIME ERROR: ${err.message}`;
+  }
+}
+
+function endGame(playerWon) {
+  state.active = false;
+  const overlay = document.getElementById('overlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('overlay-title').textContent = playerWon ? "MAINFRAME BREACHED // VICTORY" : "CORE TERMINATED // DEFEAT";
+  document.getElementById('overlay-title').style.color = playerWon ? "#00f3ff" : "#ff0055";
+  document.getElementById('overlay-desc').textContent = playerWon
+    ? "You out-coded the neural net and neutralized the CPU core."
+    : "The CPU compiled its attack vectors faster than your terminal.";
+  document.getElementById('start-btn').textContent = "REBOOT SYSTEM";
+}
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  state = { playerHp: 100, cpuHp: 100, round: 0, active: true, cpuProgress: 0, lastTime: performance.now() };
+  updateHpBars();
+  document.getElementById('overlay').classList.add('hidden');
+  loadRound(0);
+});
+
+document.getElementById('run-btn').addEventListener('click', evaluateCode);
+
+document.getElementById('code-editor').addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key === 'Enter') {
+    evaluateCode();
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = e.target.selectionStart;
+    const end = e.target.selectionEnd;
+    e.target.value = e.target.value.substring(0, start) + "  " + e.target.value.substring(end);
+    e.target.selectionStart = e.target.selectionEnd = start + 2;
+  }
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
