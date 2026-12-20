@@ -1,1031 +1,282 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kuaducode </title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap');
-
-:root {
---bg:#080b16;
---surface:#101629;
---surface2:#151d33;
---border:#26314d;
---text:#f1f4ff;
---muted:#8793ad;
---purple:#9278ff;
---cyan:#4de0d1;
---green:#4cdaa0;
-}
-
-* {
-box-sizing:border-box;
-margin:0;
-padding:0;
-}
-
-body {
-background:var(--bg);
-color:var(--text);
-font-family:Inter,Arial,sans-serif;
-font-size:12px;
-min-height:100vh;
-}
-
-body:before {
-content:"";
-position:fixed;
-inset:0;
-z-index:-2;
-background:linear-gradient(120deg,rgba(8,11,22,.94),rgba(8,11,22,.87)),url("https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=85") center/cover;
-}
-
-.app {
-min-height:100vh;
-display:flex;
-flex-direction:column;
-}
-
-header {
-height:65px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:0 22px;
-background:#0b1020ef;
-border-bottom:1px solid var(--border);
-position:sticky;
-top:0;
-z-index:10;
-}
-
-.logo {
-display:flex;
-align-items:center;
-gap:10px;
-font-size:17px;
-font-weight:800;
-}
-
-.logo-icon {
-width:34px;
-height:34px;
-display:grid;
-place-items:center;
-border-radius:10px;
-background:linear-gradient(135deg,#9b7cff,#4de0d1);
-color:#080b16;
-font-family:monospace;
-}
-
-.logo span {
-color:var(--purple);
-}
-
-.logo small {
-font-size:8px;
-letter-spacing:2px;
-color:#8390ad;
-}
-
-.header-right {
-display:flex;
-align-items:center;
-gap:15px;
-}
-
-.online {
-font-size:10px;
-color:#a7b5ca;
-}
-
-.online i {
-display:inline-block;
-width:7px;
-height:7px;
-background:var(--green);
-border-radius:50%;
-margin-right:6px;
-}
-
-button {
-font-family:inherit;
-cursor:pointer;
-border:none;
-}
-
-.header-btn {
-background:linear-gradient(110deg,#967bff,#4dd8d0);
-padding:10px 16px;
-border-radius:8px;
-font-size:10px;
-font-weight:800;
-color:#080b16;
-}
-
-.header-btn:hover {
-filter:brightness(1.15);
-transform:translateY(-1px);
-}
-
-.layout {
-display:grid;
-grid-template-columns:195px minmax(0,1fr);
-flex:1;
-}
-
-.sidebar {
-background:#0c1120e8;
-border-right:1px solid var(--border);
-padding:22px 12px;
-}
-
-.side-label {
-font-size:9px;
-letter-spacing:2px;
-color:#687591;
-font-weight:700;
-padding:0 12px;
-margin:8px 0 13px;
-}
-
-.nav-item {
-display:flex;
-align-items:center;
-gap:11px;
-padding:11px 12px;
-margin-bottom:4px;
-border-radius:8px;
-color:#98a5bf;
-font-size:10px;
-font-weight:600;
-transition:.2s;
-cursor:pointer;
-text-decoration:none;
-}
-
-.nav-item:hover {
-background:#19223b;
-color:white;
-}
-
-.nav-item.active {
-background:#9278ff25;
-color:white;
-border:1px solid #9278ff42;
-}
-
-.nav-icon {
-width:17px;
-text-align:center;
-font-size:13px;
-}
-
-.side-bottom {
-margin-top:35px;
-padding:14px 12px;
-border:1px solid #283452;
-border-radius:10px;
-background:#9278ff10;
-}
-
-.side-bottom strong {
-font-size:9px;
-}
-
-.side-bottom p {
-font-size:9px;
-color:var(--muted);
-line-height:1.7;
-margin-top:6px;
-}
-
-main {
-min-width:0;
-padding:23px;
-}
-
-.welcome {
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:15px;
-margin-bottom:21px;
-}
-
-.welcome h1 {
-font-size:20px;
-margin-bottom:6px;
-}
-
-.welcome p {
-font-size:10px;
-color:var(--muted);
-}
-
-.welcome-tag {
-font-size:9px;
-padding:8px 12px;
-border-radius:20px;
-background:#9278ff19;
-border:1px solid #9278ff35;
-color:#b5a6ff;
-}
-
-.toolbar {
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:10px;
-padding:10px 13px;
-background:#11192d;
-border:1px solid var(--border);
-border-radius:10px 10px 0 0;
-}
-
-.tool-tabs {
-display:flex;
-gap:5px;
-flex-wrap:wrap;
-}
-
-.tool-tab {
-padding:8px 12px;
-border-radius:6px;
-background:transparent;
-color:#8996b0;
-font-size:10px;
-font-weight:700;
-}
-
-.tool-tab.active {
-background:#9278ff25;
-color:#c6baff;
-}
-
-.tool-actions {
-display:flex;
-gap:7px;
-}
-
-.action-btn {
-background:#202a43;
-color:#d3dcf0;
-padding:8px 11px;
-border-radius:6px;
-font-size:9px;
-font-weight:700;
-border:1px solid #34415e;
-}
-
-.action-btn:hover {
-background:#303e60;
-}
-
-.work-area {
-display:none;
-}
-
-.work-area.active {
-display:block;
-animation:fade .25s ease;
-}
-
-@keyframes fade {
-from {opacity:0;transform:translateY(5px);}
-to {opacity:1;transform:translateY(0);}
-}
-
-.web-grid {
-display:grid;
-grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-gap:12px;
-margin-top:12px;
-}
-
-.code-stack {
-display:grid;
-gap:10px;
-}
-
-.editor {
-background:#0d1425;
-border:1px solid var(--border);
-border-radius:9px;
-overflow:hidden;
-min-width:0;
-}
-
-.editor-header {
-height:37px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:0 12px;
-background:#151e34;
-border-bottom:1px solid var(--border);
-font-size:10px;
-font-weight:700;
-}
-
-.file-name {
-display:flex;
-align-items:center;
-gap:8px;
-}
-
-.file-dot {
-width:7px;
-height:7px;
-border-radius:50%;
-}
-
-.html-dot {background:#f08b5c;}
-.css-dot {background:#65a9ff;}
-.js-dot {background:#f0cf66;}
-.py-dot {background:#6fb8e9;}
-
-.file-type {
-font-size:8px;
-color:#71809d;
-letter-spacing:1px;
-}
-
-textarea {
-width:100%;
-height:170px;
-display:block;
-resize:vertical;
-background:#0b1222;
-border:0;
-outline:0;
-padding:13px;
-color:#dce6fa;
-font:11px/1.7 'DM Mono',monospace;
-tab-size:4;
-white-space:pre;
-}
-
-textarea:focus {
-box-shadow:inset 0 0 0 1px #9278ff70;
-}
-
-.preview {
-background:white;
-border:1px solid var(--border);
-border-radius:9px;
-overflow:hidden;
-display:flex;
-flex-direction:column;
-min-height:565px;
-}
-
-.preview-head {
-height:38px;
-background:#151e34;
-color:#dce5f5;
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:0 12px;
-font-size:10px;
-font-weight:700;
-}
-
-.preview-head span:last-child {
-color:#8793ad;
-font-weight:400;
-}
-
-iframe {
-width:100%;
-flex:1;
-min-height:525px;
-border:0;
-background:white;
-}
-
-.python-grid {
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px;
-margin-top:12px;
-}
-
-.python-grid textarea {
-height:420px;
-}
-
-.output {
-background:#0b1222;
-border:1px solid var(--border);
-border-radius:9px;
-min-height:460px;
-overflow:hidden;
-}
-
-.output-head {
-padding:12px;
-background:#151e34;
-border-bottom:1px solid var(--border);
-font-size:10px;
-font-weight:700;
-display:flex;
-justify-content:space-between;
-}
-
-.output pre {
-padding:16px;
-color:#9ce6c1;
-font:11px/1.8 'DM Mono',monospace;
-white-space:pre-wrap;
-}
-
-.runtime {
-font-size:9px;
-color:#9ba9c0;
-}
-
-.runtime.ready {
-color:var(--green);
-}
-
-.console {
-margin-top:12px;
-background:#0b1222;
-border:1px solid var(--border);
-border-radius:9px;
-min-height:450px;
-overflow:hidden;
-}
-
-.console-head {
-padding:13px;
-background:#151e34;
-border-bottom:1px solid var(--border);
-display:flex;
-justify-content:space-between;
-font-size:10px;
-font-weight:700;
-}
-
-.console-body {
-padding:13px;
-font:10px/1.8 'DM Mono',monospace;
-}
-
-.console-line {
-padding:7px;
-border-bottom:1px solid #202b43;
-white-space:pre-wrap;
-overflow-wrap:anywhere;
-}
-
-.console-line.log {color:#d4def0;}
-.console-line.info {color:#73d9e5;}
-.console-line.warn {color:#f1ca77;}
-.console-line.error {color:#ff879a;}
-
-.empty {
-color:#74819b;
-padding:12px;
-}
-
-footer {
-display:flex;
-justify-content:space-between;
-align-items:center;
-padding:17px 23px;
-border-top:1px solid var(--border);
-background:#0b1020;
-color:#74819b;
-font-size:9px;
-}
-
-footer strong {
-color:#a997ff;
-}
-
-@media(max-width:1050px) {
-.layout {grid-template-columns:165px minmax(0,1fr);}
-.web-grid {grid-template-columns:1fr;}
-.preview {min-height:450px;}
-.python-grid {grid-template-columns:1fr;}
-}
-
-@media(max-width:650px) {
-header {padding:0 12px;}
-.online {display:none;}
-.layout {grid-template-columns:1fr;}
-.sidebar {
-display:flex;
-gap:4px;
-overflow-x:auto;
-padding:9px;
-border-right:0;
-border-bottom:1px solid var(--border);
-}
-.side-label,.side-bottom {display:none;}
-.nav-item {white-space:nowrap;margin:0;padding:10px;}
-main {padding:13px 10px;}
-.welcome {align-items:flex-start;flex-direction:column;}
-.toolbar {flex-direction:column;align-items:flex-start;}
-.tool-actions {width:100%;}
-.action-btn {flex:1;}
-footer {padding:14px 10px;}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Web Code Editor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #1e1e1e;
+      color: #ffffff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #252526;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333;
+    }
+
+    h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #cccccc;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      background-color: #0e639c;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #1177bb;
+    }
+
+    button.secondary {
+      background-color: #3c3c3c;
+    }
+
+    button.secondary:hover {
+      background-color: #4c4c4c;
+    }
+
+    .workspace {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 45px);
+    }
+
+    .editors {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      border-right: 2px solid #333;
+    }
+
+    .editor-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid #333;
+    }
+
+    .editor-box:last-child {
+      border-bottom: none;
+    }
+
+    .editor-header {
+      background-color: #2d2d2d;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #9cdcfe;
+    }
+
+    .editor-header.css { color: #ce9178; }
+    .editor-header.js { color: #dcdcaa; }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+      border: none;
+      padding: 12px;
+      font-family: "Fira Code", "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      tab-size: 2;
+    }
+
+    .preview-container {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+    }
+
+    .preview-header {
+      background-color: #f3f3f3;
+      color: #333;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-bottom: 1px solid #ddd;
+    }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background-color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .workspace {
+        flex-direction: column;
+      }
+      .editors, .preview-container {
+        width: 100%;
+        height: 50%;
+      }
+      .editors {
+        border-right: none;
+        border-bottom: 2px solid #333;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<div class="app">
-
-<header>
-<div class="logo">
-<div class="logo-icon">&lt;/&gt;</div>
-Kuadu<span>code</span>
-
-</div>
-
-<div class="header-right">
-<div class="online"><i></i> Workspace online</div>
-<button class="header-btn" id="globalRun">▶ RUN PROJECT</button>
-</div>
-</header>
-
-<div class="layout">
-
-<aside class="sidebar">
-
-<div class="side-label">WORKSPACE</div>
-
-<div class="nav-item active" data-tab="web">
-<span class="nav-icon">⌘</span> Web Editor
-</div>
-
-<div class="nav-item" data-tab="python">
-<span class="nav-icon">🐍</span> Python Editor
-</div>
-
-<div class="nav-item" data-tab="console">
-<span class="nav-icon">⌁</span> Developer Console
-</div>
-
-<a class="nav-item" href="texteditor.html">
-<span class="nav-icon">▤</span> Text Editor
-</a>
-
-<div class="side-bottom">
-<strong>✦ KUADUCODE STUDIO</strong>
-<p>Create websites, experiment with Python and bring your coding ideas to life.</p>
-</div>
-
-</aside>
-
-<main>
-
-<div class="welcome">
-<div>
-<h1>Welcome to Kuaducode ✦</h1>
-<p>Your personal coding environment. Build, test and create something amazing.</p>
-</div>
-<div class="welcome-tag">● DEVELOPER WORKSPACE</div>
-</div>
-
-<div class="toolbar">
-
-<div class="tool-tabs">
-<button class="tool-tab active" data-tab="web">Web Studio</button>
-<button class="tool-tab" data-tab="python">Python</button>
-<button class="tool-tab" data-tab="console">Console</button>
-</div>
-
-<div class="tool-actions">
-<button class="action-btn" id="resetWeb">↻ Reset</button>
-<button class="action-btn" id="refresh">↻ Refresh</button>
-</div>
-
-</div>
-
-<section class="work-area active" id="web">
-
-<div class="web-grid">
-
-<div class="code-stack">
-
-<div class="editor">
-<div class="editor-header">
-<div class="file-name"><span class="file-dot html-dot"></span> index.html</div>
-<span class="file-type">HTML5</span>
-</div>
-<textarea id="htmlCode" spellcheck="false"></textarea>
-</div>
-
-<div class="editor">
-<div class="editor-header">
-<div class="file-name"><span class="file-dot css-dot"></span> style.css</div>
-<span class="file-type">CSS3</span>
-</div>
-<textarea id="cssCode" spellcheck="false"></textarea>
-</div>
-
-<div class="editor">
-<div class="editor-header">
-<div class="file-name"><span class="file-dot js-dot"></span> script.js</div>
-<span class="file-type">JAVASCRIPT</span>
-</div>
-<textarea id="jsCode" spellcheck="false"></textarea>
-</div>
-
-</div>
-
-<div class="preview">
-<div class="preview-head">
-<span>● LIVE WEBSITE PREVIEW</span>
-<span>Browser view</span>
-</div>
-<iframe id="preview" title="Live website preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
-</div>
-
-</div>
-</section>
-
-<section class="work-area" id="python">
-
-<div class="python-grid">
-
-<div class="editor">
-<div class="editor-header">
-<div class="file-name"><span class="file-dot py-dot"></span> main.py</div>
-<span class="file-type">PYTHON 3</span>
-</div>
-
-<textarea id="pythonCode" spellcheck="false">name = "Kuaducode Developer"
-
-print("Welcome to Kuaducode!")
-print("Hello,", name)
-
-for number in range(1, 11):
-    print(number, "× 2 =", number * 2)</textarea>
-</div>
-
-<div class="output">
-<div class="output-head">
-<span>PYTHON TERMINAL</span>
-<span id="pythonStatus" class="runtime">Runtime not loaded</span>
-</div>
-
-<pre id="pythonOutput">Your Python output will appear here.</pre>
-
-<div style="padding:12px">
-<button class="header-btn" id="runPython">▶ RUN PYTHON</button>
-<button class="action-btn" id="clearPython">CLEAR</button>
-</div>
-</div>
-
-</div>
-</section>
-
-<section class="work-area" id="console">
-
-<div class="console">
-<div class="console-head">
-<span>⌁ DEVELOPER CONSOLE</span>
-<button class="action-btn" id="clearConsole">CLEAR CONSOLE</button>
-</div>
-
-<div class="console-body" id="consoleOutput">
-<div class="empty">Console is ready. Run your project to see messages.</div>
-</div>
-</div>
-
-</section>
-
-</main>
-</div>
-
-<footer>
-<span>© 2026 <strong>KUADUCODE</strong> STUDIO</span>
-<span>Designed for developers ✦</span>
-</footer>
-
-</div>
-
-<script>
-const $ = id => document.getElementById(id);
-
-const starter = {
-html:`<main class="card">
-<div class="icon">✦</div>
-<p class="label">YOUR CREATIVE SPACE</p>
-<h1>Hello, <span>Kuaducode.</span></h1>
-<p class="description">Welcome to your personal coding playground. Edit this page and create something amazing.</p>
-<button id="helloBtn">Explore Kuaducode</button>
-<p id="message"></p>
-</main>`,
-
-css:`* {
-box-sizing:border-box;
-}
-
-body {
-margin:0;
-min-height:100vh;
-display:grid;
-place-items:center;
-font-family:Arial,sans-serif;
-background:linear-gradient(135deg,#e6e5ff,#f5f7ff);
-color:#20253a;
-}
-
-.card {
-max-width:550px;
-padding:50px 40px;
-margin:20px;
-text-align:center;
-border-radius:25px;
-background:white;
-box-shadow:0 25px 80px #33335a25;
-}
-
-.icon {
-font-size:42px;
-color:#826eff;
-}
-
-.label {
-font-size:11px;
-font-weight:bold;
-letter-spacing:3px;
-color:#826eff;
-}
-
-h1 {
-font-size:42px;
-}
-
-h1 span {
-color:#826eff;
-}
-
-.description {
-line-height:1.8;
-color:#74798a;
-}
-
-button {
-background:linear-gradient(120deg,#9175ff,#5accc8);
-border:0;
-padding:15px 25px;
-border-radius:10px;
-color:white;
-font-weight:bold;
-cursor:pointer;
-}
-
-#message {
-color:#826eff;
-font-weight:bold;
-}`,
-
-js:`document.getElementById("helloBtn").addEventListener("click", () => {
-document.getElementById("message").textContent = "Congratulations! Your JavaScript is working.";
-console.log("Kuaducode is working successfully!");
-});
-
-console.info("Welcome to Kuaducode Studio.");`
-};
-
-let consoleMessages = [];
-
-function switchTab(name) {
-document.querySelectorAll(".work-area").forEach(panel => {
-panel.classList.toggle("active",panel.id === name);
-});
-
-document.querySelectorAll("[data-tab]").forEach(item => {
-item.classList.toggle("active",item.dataset.tab === name);
-});
-}
-
-document.querySelectorAll("[data-tab]").forEach(item => {
-item.addEventListener("click",() => switchTab(item.dataset.tab));
-});
-
-function renderConsole() {
-const output = $("consoleOutput");
-output.innerHTML = "";
-
-if (!consoleMessages.length) {
-output.innerHTML = '<div class="empty">Console is ready. Run your project to see messages.</div>';
-}
-
-consoleMessages.forEach(item => {
-const line = document.createElement("div");
-line.className = "console-line " + item.type;
-line.textContent = item.type.toUpperCase() + ": " + item.message;
-output.appendChild(line);
-});
-}
-
-function addConsole(type,args) {
-consoleMessages.push({
-type,
-message:args.map(value => {
-if (typeof value === "object") {
-try {
-return JSON.stringify(value);
-} catch(e) {
-return String(value);
-}
-}
-return String(value);
-}).join(" ")
-});
-
-renderConsole();
-}
-
-window.addEventListener("message",event => {
-if (event.data?.source === "kuaducode") {
-addConsole(event.data.type,event.data.args || []);
-}
-});
-
-function runWeb() {
-consoleMessages = [];
-
-const html = $("htmlCode").value;
-const css = $("cssCode").value.replace(/<\/style/gi,"<\\/style");
-const js = $("jsCode").value.replace(/<\/script/gi,"<\\/script");
-
-const bridge = `<script>
-["log","info","warn","error"].forEach(type => {
-const original = console[type].bind(console);
-
-console[type] = (...args) => {
-original(...args);
-
-parent.postMessage({
-source:"kuaducode",
-type,
-args:args.map(value => {
-try {
-return typeof value === "object" ? JSON.stringify(value) : String(value);
-} catch(e) {
-return String(value);
-}
-})
-},"*");
-};
-});
-
-window.addEventListener("error",e => {
-parent.postMessage({
-source:"kuaducode",
-type:"error",
-args:[e.message + " line " + e.lineno]
-},"*");
-});
-<\/script>`;
-
-$("preview").srcdoc = `<!DOCTYPE html>
-<html>
+  <header>
+    <h1>Local Code Editor</h1>
+    <div class="controls">
+      <button class="secondary" onclick="clearCode()">Clear</button>
+      <button onclick="downloadCode()">Export HTML</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="editors">
+      <div class="editor-box">
+        <div class="editor-header">HTML</div>
+        <textarea id="html-code" placeholder="Write HTML here..."></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-header css">CSS</div>
+        <textarea id="css-code" placeholder="Write CSS here..."></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-header js">JavaScript</div>
+        <textarea id="js-code" placeholder="Write JavaScript here..."></textarea>
+      </div>
+    </div>
+
+    <div class="preview-container">
+      <div class="preview-header">Live Preview</div>
+      <iframe id="output"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const htmlInput = document.getElementById("html-code");
+    const cssInput = document.getElementById("css-code");
+    const jsInput = document.getElementById("js-code");
+    const output = document.getElementById("output");
+
+    function updatePreview() {
+      const html = htmlInput.value;
+      const css = `<style>${cssInput.value}</style>`;
+      const js = `<script>${jsInput.value}<\/script>`;
+
+      const combinedCode = `
+        <!DOCTYPE html>
+        <html>
+          <head>${css}</head>
+          <body>
+            ${html}
+            ${js}
+          </body>
+        </html>
+      `;
+
+      output.srcdoc = combinedCode;
+      saveToLocal();
+    }
+
+    function saveToLocal() {
+      localStorage.setItem("local_editor_html", htmlInput.value);
+      localStorage.setItem("local_editor_css", cssInput.value);
+      localStorage.setItem("local_editor_js", jsInput.value);
+    }
+
+    function loadFromLocal() {
+      htmlInput.value = localStorage.getItem("local_editor_html") || "<h1>Hello World!</h1>\n<p>Start typing to see live changes.</p>";
+      cssInput.value = localStorage.getItem("local_editor_css") || "body {\n  font-family: sans-serif;\n  padding: 20px;\n}\nh1 {\n  color: #0e639c;\n}";
+      jsInput.value = localStorage.getItem("local_editor_js") || "console.log('Editor ready!');";
+      updatePreview();
+    }
+
+    function clearCode() {
+      if (confirm("Clear all code panels?")) {
+        htmlInput.value = "";
+        cssInput.value = "";
+        jsInput.value = "";
+        updatePreview();
+      }
+    }
+
+    function downloadCode() {
+      const fullFile = `<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>${css}</style>
+  <meta charset="UTF-8">
+  <title>Exported Project</title>
+  <style>
+${cssInput.value}
+  </style>
 </head>
 <body>
-${html}
-${bridge}
-<script>${js}<\/script>
+${htmlInput.value}
+  <script>
+${jsInput.value}
+  <\/script>
 </body>
 </html>`;
 
-renderConsole();
-}
+      const blob = new Blob([fullFile], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-$("globalRun").addEventListener("click",() => {
-runWeb();
-switchTab("console");
-});
+    // Enable Tab key indentation inside textareas
+    document.querySelectorAll("textarea").forEach(textarea => {
+      textarea.addEventListener("keydown", function(e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, start) + "  " + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 2;
+        }
+      });
 
-$("refresh").addEventListener("click",() => {
-runWeb();
-switchTab("web");
-});
+      textarea.addEventListener("input", updatePreview);
+    });
 
-$("resetWeb").addEventListener("click",() => {
-$("htmlCode").value = starter.html;
-$("cssCode").value = starter.css;
-$("jsCode").value = starter.js;
-runWeb();
-switchTab("web");
-});
-
-$("clearConsole").addEventListener("click",() => {
-consoleMessages = [];
-renderConsole();
-});
-
-$("clearPython").addEventListener("click",() => {
-$("pythonOutput").textContent = "";
-});
-
-["htmlCode","cssCode","jsCode"].forEach(id => {
-$(id).addEventListener("keydown",e => {
-if (e.key === "Tab") {
-e.preventDefault();
-const element = e.target;
-element.setRangeText("  ",element.selectionStart,element.selectionEnd,"end");
-}
-});
-});
-
-let pyodidePromise;
-
-async function getPyodide() {
-if (!pyodidePromise) {
-$("pythonStatus").textContent = "Loading Python...";
-
-pyodidePromise = new Promise((resolve,reject) => {
-const script = document.createElement("script");
-
-script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
-
-script.onload = async () => {
-try {
-resolve(await loadPyodide());
-} catch(error) {
-reject(error);
-}
-};
-
-script.onerror = () => reject(new Error("Unable to load Python runtime. Check your internet connection."));
-
-document.head.appendChild(script);
-});
-}
-
-const pyodide = await pyodidePromise;
-
-$("pythonStatus").textContent = "Python ready";
-$("pythonStatus").classList.add("ready");
-
-return pyodide;
-}
-
-async function runPython() {
-$("runPython").disabled = true;
-$("pythonOutput").textContent = "Starting Python runtime...";
-
-try {
-const pyodide = await getPyodide();
-
-let output = "";
-
-pyodide.setStdout({
-batched:text => {
-output += text + "\n";
-}
-});
-
-pyodide.setStderr({
-batched:text => {
-output += "ERROR: " + text + "\n";
-}
-});
-
-await pyodide.runPythonAsync($("pythonCode").value);
-
-$("pythonOutput").textContent = output.trimEnd() || "Code executed successfully.";
-
-} catch(error) {
-$("pythonOutput").textContent = String(error);
-
-} finally {
-$("runPython").disabled = false;
-}
-}
-
-$("runPython").addEventListener("click",runPython);
-
-$("pythonCode").addEventListener("keydown",e => {
-if (e.key === "Tab") {
-e.preventDefault();
-const element = e.target;
-element.setRangeText("    ",element.selectionStart,element.selectionEnd,"end");
-}
-});
-
-$("htmlCode").value = starter.html;
-$("cssCode").value = starter.css;
-$("jsCode").value = starter.js;
-
-runWeb();
-</script>
-
+    window.addEventListener("DOMContentLoaded", loadFromLocal);
+  </script>
 </body>
 </html>
