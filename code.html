@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Local Web Code Editor</title>
+  <title>Local Tabbed Code & Text Editor</title>
   <style>
     * {
       box-sizing: border-box;
@@ -30,7 +30,7 @@
     }
 
     h1 {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: #cccccc;
     }
@@ -48,7 +48,6 @@
       border-radius: 4px;
       cursor: pointer;
       font-size: 13px;
-      transition: background 0.2s;
     }
 
     button:hover {
@@ -69,50 +68,70 @@
       height: calc(100vh - 45px);
     }
 
-    .editors {
+    .editor-pane {
       width: 50%;
       display: flex;
       flex-direction: column;
       border-right: 2px solid #333;
     }
 
-    .editor-box {
-      flex: 1;
+    .tabs {
       display: flex;
-      flex-direction: column;
+      background-color: #252526;
       border-bottom: 1px solid #333;
     }
 
-    .editor-box:last-child {
-      border-bottom: none;
-    }
-
-    .editor-header {
+    .tab-btn {
       background-color: #2d2d2d;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #9cdcfe;
+      color: #969696;
+      border: none;
+      border-right: 1px solid #1e1e1e;
+      border-radius: 0;
+      padding: 10px 18px;
+      font-size: 13px;
+      cursor: pointer;
     }
 
-    .editor-header.css { color: #ce9178; }
-    .editor-header.js { color: #dcdcaa; }
+    .tab-btn:hover {
+      background-color: #323233;
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background-color: #1e1e1e;
+      color: #ffffff;
+      border-top: 2px solid #0e639c;
+    }
+
+    .editor-container {
+      flex: 1;
+      position: relative;
+    }
 
     textarea {
-      flex: 1;
       width: 100%;
+      height: 100%;
       background-color: #1e1e1e;
       color: #d4d4d4;
       border: none;
-      padding: 12px;
+      padding: 16px;
       font-family: "Fira Code", "Courier New", monospace;
       font-size: 14px;
       line-height: 1.5;
       resize: none;
       outline: none;
       tab-size: 2;
+      display: none;
+    }
+
+    textarea.active {
+      display: block;
+    }
+
+    textarea#text-code {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
     }
 
     .preview-container {
@@ -125,7 +144,7 @@
     .preview-header {
       background-color: #f3f3f3;
       color: #333;
-      padding: 5px 12px;
+      padding: 10px 16px;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
@@ -143,11 +162,11 @@
       .workspace {
         flex-direction: column;
       }
-      .editors, .preview-container {
+      .editor-pane, .preview-container {
         width: 100%;
         height: 50%;
       }
-      .editors {
+      .editor-pane {
         border-right: none;
         border-bottom: 2px solid #333;
       }
@@ -157,26 +176,27 @@
 <body>
 
   <header>
-    <h1>Local Code Editor</h1>
+    <h1>Local Code & Text Editor</h1>
     <div class="controls">
-      <button class="secondary" onclick="clearCode()">Clear</button>
-      <button onclick="downloadCode()">Export HTML</button>
+      <button class="secondary" onclick="clearCode()">Clear All</button>
+      <button class="secondary" onclick="downloadText()">Export Notes (.txt)</button>
+      <button onclick="downloadCode()">Export Web (.html)</button>
     </div>
   </header>
 
   <div class="workspace">
-    <div class="editors">
-      <div class="editor-box">
-        <div class="editor-header">HTML</div>
-        <textarea id="html-code" placeholder="Write HTML here..."></textarea>
+    <div class="editor-pane">
+      <div class="tabs">
+        <button class="tab-btn active" data-target="html-code">index.html</button>
+        <button class="tab-btn" data-target="css-code">style.css</button>
+        <button class="tab-btn" data-target="js-code">script.js</button>
+        <button class="tab-btn" data-target="text-code">notes.txt</button>
       </div>
-      <div class="editor-box">
-        <div class="editor-header css">CSS</div>
+      <div class="editor-container">
+        <textarea id="html-code" class="active" placeholder="Write HTML here..."></textarea>
         <textarea id="css-code" placeholder="Write CSS here..."></textarea>
-      </div>
-      <div class="editor-box">
-        <div class="editor-header js">JavaScript</div>
         <textarea id="js-code" placeholder="Write JavaScript here..."></textarea>
+        <textarea id="text-code" placeholder="Write plain text or notes here..."></textarea>
       </div>
     </div>
 
@@ -190,46 +210,56 @@
     const htmlInput = document.getElementById("html-code");
     const cssInput = document.getElementById("css-code");
     const jsInput = document.getElementById("js-code");
+    const textInput = document.getElementById("text-code");
     const output = document.getElementById("output");
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const textareas = document.querySelectorAll("textarea");
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach(b => b.classList.remove("active"));
+        textareas.forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+      });
+    });
 
     function updatePreview() {
-      const html = htmlInput.value;
-      const css = `<style>${cssInput.value}</style>`;
-      const js = `<script>${jsInput.value}<\/script>`;
-
       const combinedCode = `
         <!DOCTYPE html>
         <html>
-          <head>${css}</head>
+          <head><style>${cssInput.value}</style></head>
           <body>
-            ${html}
-            ${js}
+            ${htmlInput.value}
+            <script>${jsInput.value}<\/script>
           </body>
         </html>
       `;
-
       output.srcdoc = combinedCode;
       saveToLocal();
     }
 
     function saveToLocal() {
-      localStorage.setItem("local_editor_html", htmlInput.value);
-      localStorage.setItem("local_editor_css", cssInput.value);
-      localStorage.setItem("local_editor_js", jsInput.value);
+      localStorage.setItem("tab_editor_html", htmlInput.value);
+      localStorage.setItem("tab_editor_css", cssInput.value);
+      localStorage.setItem("tab_editor_js", jsInput.value);
+      localStorage.setItem("tab_editor_text", textInput.value);
     }
 
     function loadFromLocal() {
-      htmlInput.value = localStorage.getItem("local_editor_html") || "<h1>Hello World!</h1>\n<p>Start typing to see live changes.</p>";
-      cssInput.value = localStorage.getItem("local_editor_css") || "body {\n  font-family: sans-serif;\n  padding: 20px;\n}\nh1 {\n  color: #0e639c;\n}";
-      jsInput.value = localStorage.getItem("local_editor_js") || "console.log('Editor ready!');";
+      htmlInput.value = localStorage.getItem("tab_editor_html") || "<h1>Hello World!</h1>\n<p>Switch tabs above to edit CSS, JS, or plain text notes.</p>";
+      cssInput.value = localStorage.getItem("tab_editor_css") || "body {\n  font-family: sans-serif;\n  padding: 20px;\n}\nh1 {\n  color: #0e639c;\n}";
+      jsInput.value = localStorage.getItem("tab_editor_js") || "console.log('Ready');";
+      textInput.value = localStorage.getItem("tab_editor_text") || "Project Notes:\n- Use this tab for plain text, to-do lists, or drafts.";
       updatePreview();
     }
 
     function clearCode() {
-      if (confirm("Clear all code panels?")) {
+      if (confirm("Clear all tabs?")) {
         htmlInput.value = "";
         cssInput.value = "";
         jsInput.value = "";
+        textInput.value = "";
         updatePreview();
       }
     }
@@ -251,18 +281,24 @@ ${jsInput.value}
   <\/script>
 </body>
 </html>`;
+      triggerDownload(fullFile, "index.html", "text/html");
+    }
 
-      const blob = new Blob([fullFile], { type: "text/html" });
+    function downloadText() {
+      triggerDownload(textInput.value, "notes.txt", "text/plain");
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "index.html";
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    // Enable Tab key indentation inside textareas
-    document.querySelectorAll("textarea").forEach(textarea => {
+    textareas.forEach(textarea => {
       textarea.addEventListener("keydown", function(e) {
         if (e.key === "Tab") {
           e.preventDefault();
@@ -273,7 +309,13 @@ ${jsInput.value}
         }
       });
 
-      textarea.addEventListener("input", updatePreview);
+      textarea.addEventListener("input", () => {
+        if (textarea.id === "text-code") {
+          saveToLocal();
+        } else {
+          updatePreview();
+        }
+      });
     });
 
     window.addEventListener("DOMContentLoaded", loadFromLocal);
