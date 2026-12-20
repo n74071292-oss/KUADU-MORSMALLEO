@@ -1,325 +1,913 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="google-adsense-account" content="ca-pub-9583679349976543">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Local Tabbed Code & Text Editor</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KuaduCode | Interactive Code Lab</title>
+<style>
+  :root {
+    --bg-dark: #10162f;
+    --bg-panel: #18223d;
+    --bg-editor: #0b1021;
+    --border: #2b385b;
+    --accent: #ffd300;
+    --accent-hover: #e6be00;
+    --brand-blue: #3a10e5;
+    --text-main: #ffffff;
+    --text-muted: #a3b1cc;
+    --success: #00d26a;
+    --error: #ff4d4d;
+  }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #1e1e1e;
-      color: #ffffff;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
 
-    header {
-      background-color: #252526;
-      padding: 10px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #333;
-    }
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
-    h1 {
-      font-size: 15px;
-      font-weight: 600;
-      color: #cccccc;
-    }
+  header {
+    height: 54px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 20;
+  }
 
-    .controls {
-      display: flex;
-      gap: 10px;
-    }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
 
-    button {
-      background-color: #0e639c;
-      color: white;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 13px;
-    }
+  .syllabus-toggle {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-    button:hover {
-      background-color: #1177bb;
-    }
+  .syllabus-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 
-    button.secondary {
-      background-color: #3c3c3c;
-    }
+  .logo {
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-main);
+  }
 
-    button.secondary:hover {
-      background-color: #4c4c4c;
-    }
+  .logo-badge {
+    background: var(--accent);
+    color: #000;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: monospace;
+    font-weight: 900;
+  }
 
-    .workspace {
-      display: flex;
-      flex: 1;
-      height: calc(100vh - 45px);
-    }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.88rem;
+  }
 
-    .editor-pane {
-      width: 50%;
-      display: flex;
-      flex-direction: column;
-      border-right: 2px solid #333;
-    }
+  .owner-tag {
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.06);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+  }
 
-    .tabs {
-      display: flex;
-      background-color: #252526;
-      border-bottom: 1px solid #333;
-    }
+  .owner-tag strong {
+    color: var(--accent);
+  }
 
-    .tab-btn {
-      background-color: #2d2d2d;
-      color: #969696;
-      border: none;
-      border-right: 1px solid #1e1e1e;
-      border-radius: 0;
-      padding: 10px 18px;
-      font-size: 13px;
-      cursor: pointer;
-    }
+  .syllabus-drawer {
+    position: fixed;
+    top: 54px;
+    left: -320px;
+    width: 320px;
+    height: calc(100vh - 108px);
+    background-color: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    z-index: 15;
+    transition: left 0.25s ease;
+    display: flex;
+    flex-direction: column;
+  }
 
-    .tab-btn:hover {
-      background-color: #323233;
-      color: #ffffff;
-    }
+  .syllabus-drawer.open {
+    left: 0;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+  }
 
-    .tab-btn.active {
-      background-color: #1e1e1e;
-      color: #ffffff;
-      border-top: 2px solid #0e639c;
-    }
+  .syllabus-title {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 1rem;
+  }
 
-    .editor-container {
-      flex: 1;
-      position: relative;
-    }
+  .syllabus-list {
+    list-style: none;
+    overflow-y: auto;
+    flex: 1;
+  }
 
-    textarea {
-      width: 100%;
-      height: 100%;
-      background-color: #1e1e1e;
-      color: #d4d4d4;
-      border: none;
-      padding: 16px;
-      font-family: "Fira Code", "Courier New", monospace;
-      font-size: 14px;
-      line-height: 1.5;
-      resize: none;
-      outline: none;
-      tab-size: 2;
-      display: none;
-    }
+  .syllabus-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(43, 56, 91, 0.5);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    transition: background 0.15s;
+  }
 
-    textarea.active {
-      display: block;
-    }
+  .syllabus-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+  }
 
-    textarea#text-code {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 15px;
-      line-height: 1.6;
-    }
+  .syllabus-item.active {
+    background-color: rgba(255, 211, 0, 0.1);
+    color: var(--accent);
+    font-weight: 600;
+    border-left: 3px solid var(--accent);
+  }
 
-    .preview-container {
-      width: 50%;
-      display: flex;
-      flex-direction: column;
-      background-color: #ffffff;
-    }
+  main {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 108px);
+  }
 
-    .preview-header {
-      background-color: #f3f3f3;
-      color: #333;
-      padding: 10px 16px;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-      border-bottom: 1px solid #ddd;
-    }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
 
-    iframe {
-      flex: 1;
-      width: 100%;
-      border: none;
-      background-color: #ffffff;
-    }
+  .pane-header {
+    height: 38px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+  }
 
-    @media (max-width: 768px) {
-      .workspace {
-        flex-direction: column;
-      }
-      .editor-pane, .preview-container {
-        width: 100%;
-        height: 50%;
-      }
-      .editor-pane {
-        border-right: none;
-        border-bottom: 2px solid #333;
-      }
-    }
-  </style>
+  .instructions-pane {
+    width: 32%;
+    background-color: var(--bg-dark);
+    overflow-y: auto;
+  }
+
+  .instructions-content {
+    padding: 24px;
+    line-height: 1.65;
+  }
+
+  .course-crumb {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .instructions-content h2 {
+    font-size: 1.45rem;
+    margin-bottom: 14px;
+    color: var(--text-main);
+  }
+
+  .instructions-content p {
+    margin-bottom: 16px;
+    color: #d0d8e8;
+    font-size: 0.94rem;
+  }
+
+  .task-box {
+    background-color: var(--bg-panel);
+    border-left: 4px solid var(--accent);
+    padding: 16px;
+    border-radius: 4px;
+    margin-top: 20px;
+  }
+
+  .task-header {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 0.92rem;
+  }
+
+  .task-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--text-muted);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-weight: bold;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+
+  .checkbox.done {
+    background-color: var(--success);
+    border-color: var(--success);
+    color: #000;
+  }
+
+  .hint-section {
+    margin-top: 20px;
+  }
+
+  .hint-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 7px 14px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .hint-btn:hover {
+    background: rgba(255, 211, 0, 0.08);
+  }
+
+  .hint-content {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    background-color: #131b36;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    font-size: 0.88rem;
+    color: #b8c4dc;
+  }
+
+  .hint-content.visible {
+    display: block;
+  }
+
+  code {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Fira Code", Consolas, monospace;
+    font-size: 0.88em;
+    color: var(--accent);
+  }
+
+  .editor-pane {
+    width: 38%;
+    background-color: var(--bg-editor);
+  }
+
+  .tabs {
+    display: flex;
+    height: 100%;
+  }
+
+  .tab {
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: none;
+    font-family: monospace;
+    font-size: 0.88rem;
+  }
+
+  .tab.active {
+    background-color: var(--bg-editor);
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .editor-wrapper {
+    display: flex;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .line-numbers {
+    width: 45px;
+    background-color: var(--bg-editor);
+    border-right: 1px solid #1c2541;
+    color: #4a5a82;
+    padding: 16px 8px;
+    text-align: right;
+    font-family: "Fira Code", Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    user-select: none;
+  }
+
+  textarea.code-input {
+    flex: 1;
+    background-color: var(--bg-editor);
+    color: #f8f8f2;
+    border: none;
+    padding: 16px;
+    font-family: "Fira Code", Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    tab-size: 2;
+  }
+
+  .editor-controls {
+    padding: 12px 16px;
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 4px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.15s ease;
+  }
+
+  .btn-run {
+    background-color: var(--accent);
+    color: #000;
+  }
+
+  .btn-run:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .btn-reset {
+    background-color: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-reset:hover {
+    color: var(--text-main);
+    border-color: var(--text-muted);
+  }
+
+  .output-pane {
+    width: 30%;
+    border-right: none;
+    background-color: #ffffff;
+  }
+
+  .browser-bar {
+    background-color: #e9edf5;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #cfd7e6;
+  }
+
+  .browser-dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #bcc6da;
+  }
+
+  .browser-url {
+    flex: 1;
+    background: #ffffff;
+    color: #4a5568;
+    font-size: 0.78rem;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-family: monospace;
+  }
+
+  iframe#preview {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background-color: #fff;
+  }
+
+  .console-box {
+    height: 165px;
+    background-color: #090d1a;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .console-output {
+    flex: 1;
+    padding: 10px 16px;
+    font-family: monospace;
+    font-size: 13px;
+    overflow-y: auto;
+    color: #d0d8e8;
+  }
+
+  .log-line {
+    margin-bottom: 4px;
+    border-bottom: 1px solid #161f38;
+    padding-bottom: 2px;
+  }
+
+  .log-error {
+    color: var(--error);
+  }
+
+  .log-success {
+    color: var(--success);
+  }
+
+  footer {
+    height: 54px;
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 20;
+  }
+
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .copyright {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .status-msg {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-next {
+    background-color: #2b385b;
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  .btn-next.unlocked {
+    background-color: var(--success);
+    color: #000;
+    cursor: pointer;
+  }
+</style>
 </head>
 <body>
 
-  <header>
-    <h1>Local Code & Text Editor</h1>
-    <div class="controls">
-      <button class="secondary" onclick="clearCode()">Clear All</button>
-      <button class="secondary" onclick="downloadText()">Export Notes (.txt)</button>
-      <button onclick="downloadCode()">Export Web (.html)</button>
-    </div>
-  </header>
-
-  <div class="workspace">
-    <div class="editor-pane">
-      <div class="tabs">
-        <button class="tab-btn active" data-target="html-code">index.html</button>
-        <button class="tab-btn" data-target="css-code">style.css</button>
-        <button class="tab-btn" data-target="js-code">script.js</button>
-        <button class="tab-btn" data-target="text-code">notes.txt</button>
-      </div>
-      <div class="editor-container">
-        <textarea id="html-code" class="active" placeholder="Write HTML here..."></textarea>
-        <textarea id="css-code" placeholder="Write CSS here..."></textarea>
-        <textarea id="js-code" placeholder="Write JavaScript here..."></textarea>
-        <textarea id="text-code" placeholder="Write plain text or notes here..."></textarea>
-      </div>
-    </div>
-
-    <div class="preview-container">
-      <div class="preview-header">Live Preview</div>
-      <iframe id="output"></iframe>
-    </div>
+<header>
+  <div class="header-left">
+    <button class="syllabus-toggle" id="syllabusBtn">&#9776; Syllabus</button>
+    <a href="#" class="logo">
+      <span class="logo-badge">&lt;/&gt;</span>
+      <span>KUADUCODE</span>
+    </a>
   </div>
+  <div class="header-right">
+    <span class="owner-tag">Platform by <strong>KuaduCode</strong></span>
+    <span id="progressText" style="color: var(--text-muted); font-weight: 600;">1 / 4</span>
+  </div>
+</header>
 
-  <script>
-    const htmlInput = document.getElementById("html-code");
-    const cssInput = document.getElementById("css-code");
-    const jsInput = document.getElementById("js-code");
-    const textInput = document.getElementById("text-code");
-    const output = document.getElementById("output");
-    const tabButtons = document.querySelectorAll(".tab-btn");
-    const textareas = document.querySelectorAll("textarea");
+<aside class="syllabus-drawer" id="syllabusDrawer">
+  <div class="syllabus-title">Web Development Path</div>
+  <ul class="syllabus-list" id="syllabusList"></ul>
+</aside>
 
-    tabButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        tabButtons.forEach(b => b.classList.remove("active"));
-        textareas.forEach(t => t.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.target).classList.add("active");
-      });
-    });
+<main>
+  <section class="pane instructions-pane">
+    <div class="pane-header">Learn</div>
+    <div class="instructions-content" id="lessonContainer"></div>
+  </section>
 
-    function updatePreview() {
-      const combinedCode = `
-        <!DOCTYPE html>
-        <html>
-          <head><style>${cssInput.value}</style></head>
-          <body>
-            ${htmlInput.value}
-            <script>${jsInput.value}<\/script>
-          </body>
-        </html>
-      `;
-      output.srcdoc = combinedCode;
-      saveToLocal();
-    }
+  <section class="pane editor-pane">
+    <div class="pane-header" style="padding-left: 0;">
+      <div class="tabs">
+        <div class="tab active" data-lang="html">index.html</div>
+        <div class="tab" data-lang="css">style.css</div>
+        <div class="tab" data-lang="js">script.js</div>
+      </div>
+    </div>
+    <div class="editor-wrapper">
+      <div class="line-numbers" id="lineNumbers">1</div>
+      <textarea class="code-input" id="codeEditor" spellcheck="false"></textarea>
+    </div>
+    <div class="editor-controls">
+      <button class="btn btn-reset" id="resetBtn">Reset Workspace</button>
+      <button class="btn btn-run" id="runBtn">Run &#9654;</button>
+    </div>
+  </section>
 
-    function saveToLocal() {
-      localStorage.setItem("tab_editor_html", htmlInput.value);
-      localStorage.setItem("tab_editor_css", cssInput.value);
-      localStorage.setItem("tab_editor_js", jsInput.value);
-      localStorage.setItem("tab_editor_text", textInput.value);
-    }
+  <section class="pane output-pane">
+    <div class="pane-header">Web Browser</div>
+    <div class="browser-bar">
+      <div class="browser-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <div class="browser-url">https://kuaducode.com</div>
+    </div>
+    <iframe id="preview"></iframe>
+    <div class="console-box">
+      <div class="pane-header" style="height: 30px; font-size: 0.75rem;">
+        <span>Console</span>
+        <span style="cursor:pointer;" id="clearConsole">Clear</span>
+      </div>
+      <div class="console-output" id="consoleOutput"></div>
+    </div>
+  </section>
+</main>
 
-    function loadFromLocal() {
-      htmlInput.value = localStorage.getItem("tab_editor_html") || "<h1>Hello World!</h1>\n<p>Switch tabs above to edit CSS, JS, or plain text notes.</p>";
-      cssInput.value = localStorage.getItem("tab_editor_css") || "body {\n  font-family: sans-serif;\n  padding: 20px;\n}\nh1 {\n  color: #0e639c;\n}";
-      jsInput.value = localStorage.getItem("tab_editor_js") || "console.log('Ready');";
-      textInput.value = localStorage.getItem("tab_editor_text") || "Project Notes:\n- Use this tab for plain text, to-do lists, or drafts.";
-      updatePreview();
-    }
+<footer>
+  <div class="footer-left">
+    <span class="copyright">&copy; 2026 KuaduCode</span>
+    <span style="color: var(--border);">|</span>
+    <div class="status-msg" id="statusMsg">Complete the tasks and click Run.</div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn btn-reset" id="prevBtn">Back</button>
+    <button class="btn btn-next" id="nextBtn" disabled>Next &rarr;</button>
+  </div>
+</footer>
 
-    function clearCode() {
-      if (confirm("Clear all tabs?")) {
-        htmlInput.value = "";
-        cssInput.value = "";
-        jsInput.value = "";
-        textInput.value = "";
-        updatePreview();
+<script>
+  const lessons = [
+    {
+      module: "HTML Foundations",
+      title: "1. Page Structure & Headings",
+      description: "<p>Welcome to the <strong>KuaduCode</strong> interactive lab! Every webpage begins with structured HTML tags.</p><p>Let's build a hero section inside the <code>&lt;body&gt;</code> using a primary heading and a call-to-action button.</p>",
+      hint: "Type <code>&lt;h1&gt;Welcome to KuaduCode&lt;/h1&gt;</code> and <code>&lt;button&gt;Start Coding&lt;/button&gt;</code> inside the body tags.",
+      tasks: [
+        {
+          text: "Create an <code>&lt;h1&gt;</code> element containing <code>Welcome to KuaduCode</code>.",
+          check: (code) => /<h1>\s*Welcome to KuaduCode\s*<\/h1>/i.test(code.html)
+        },
+        {
+          text: "Create a <code>&lt;button&gt;</code> element with the text <code>Start Coding</code>.",
+          check: (code) => /<button[^>]*>\s*Start Coding\s*<\/button>/i.test(code.html)
+        }
+      ],
+      starter: {
+        html: "<body>\n  \n</body>",
+        css: "body {\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n}",
+        js: "console.log('KuaduCode environment initialized.');"
+      }
+    },
+    {
+      module: "CSS Styling",
+      title: "2. Dark Theme & Brand Colors",
+      description: "<p>CSS controls the visual presentation of your HTML. Switch to the <code>style.css</code> tab in the editor.</p><p>Let's give the page KuaduCode's signature dark navy background and bright yellow headline.</p>",
+      hint: "Inside <code>body { }</code> add <code>background-color: #10162f;</code> and inside <code>h1 { }</code> add <code>color: #ffd300;</code>.",
+      tasks: [
+        {
+          text: "Set the <code>body</code> background-color to <code>#10162f</code>.",
+          check: (code) => /body\s*\{[^}]*background-color\s*:\s*#10162f/i.test(code.css)
+        },
+        {
+          text: "Set the <code>h1</code> text color to <code>#ffd300</code>.",
+          check: (code) => /h1\s*\{[^}]*color\s*:\s*#ffd300/i.test(code.css)
+        }
+      ],
+      starter: {
+        html: "<body>\n  <h1>Welcome to KuaduCode</h1>\n  <button>Start Coding</button>\n</body>",
+        css: "body {\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n  color: white;\n}\n\nh1 {\n  \n}",
+        js: "console.log('Ready to style with CSS!');"
+      }
+    },
+    {
+      module: "CSS Layout",
+      title: "3. Styling Interactive Buttons",
+      description: "<p>Buttons should stand out clearly to users. Stay in <code>style.css</code> and style the <code>button</code> selector.</p><p>Give the button a solid yellow background and rounded corners.</p>",
+      hint: "Add <code>background-color: #ffd300;</code> and <code>border-radius: 6px;</code> inside the <code>button</code> rule.",
+      tasks: [
+        {
+          text: "Give <code>button</code> a <code>background-color</code> of <code>#ffd300</code>.",
+          check: (code) => /button\s*\{[^}]*background-color\s*:\s*#ffd300/i.test(code.css)
+        },
+        {
+          text: "Give <code>button</code> a <code>border-radius</code> of <code>6px</code>.",
+          check: (code) => /button\s*\{[^}]*border-radius\s*:\s*6px/i.test(code.css)
+        }
+      ],
+      starter: {
+        html: "<body>\n  <h1>Welcome to KuaduCode</h1>\n  <button>Start Coding</button>\n</body>",
+        css: "body {\n  background-color: #10162f;\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n}\n\nh1 {\n  color: #ffd300;\n}\n\nbutton {\n  padding: 12px 24px;\n  font-weight: bold;\n  border: none;\n  cursor: pointer;\n}",
+        js: "console.log('Styling buttons...');"
+      }
+    },
+    {
+      module: "JavaScript Events",
+      title: "4. Handling Click Events",
+      description: "<p>Now let's make the button respond to user clicks using JavaScript. Open the <code>script.js</code> tab.</p><p>Log a confirmation message to the console when the button is clicked.</p>",
+      hint: "Inside the click event listener function, write <code>console.log('Lesson complete!');</code> and click Run, then click the button in the preview.",
+      tasks: [
+        {
+          text: "Log <code>Lesson complete!</code> using <code>console.log()</code> inside the click handler.",
+          check: (code) => /console\.log\s*\(\s*['"]Lesson complete!['"]\s*\)/.test(code.js)
+        }
+      ],
+      starter: {
+        html: "<body>\n  <h1>Welcome to KuaduCode</h1>\n  <button id='startBtn'>Start Coding</button>\n</body>",
+        css: "body {\n  background-color: #10162f;\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n}\n\nh1 {\n  color: #ffd300;\n}\n\nbutton {\n  background-color: #ffd300;\n  border-radius: 6px;\n  padding: 12px 24px;\n  font-weight: bold;\n  border: none;\n  cursor: pointer;\n}",
+        js: "const btn = document.getElementById('startBtn');\n\nbtn.addEventListener('click', () => {\n  \n});"
       }
     }
+  ];
 
-    function downloadCode() {
-      const fullFile = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Exported Project</title>
-  <style>
-${cssInput.value}
-  </style>
-</head>
-<body>
-${htmlInput.value}
-  <script>
-${jsInput.value}
-  <\/script>
-</body>
-</html>`;
-      triggerDownload(fullFile, "index.html", "text/html");
-    }
+  let currentLesson = 0;
+  let activeLang = "html";
+  let userCode = {};
+  let completedLessons = new Set();
 
-    function downloadText() {
-      triggerDownload(textInput.value, "notes.txt", "text/plain");
-    }
+  const lessonContainer = document.getElementById("lessonContainer");
+  const codeEditor = document.getElementById("codeEditor");
+  const lineNumbers = document.getElementById("lineNumbers");
+  const preview = document.getElementById("preview");
+  const consoleOutput = document.getElementById("consoleOutput");
+  const statusMsg = document.getElementById("statusMsg");
+  const nextBtn = document.getElementById("nextBtn");
+  const prevBtn = document.getElementById("prevBtn");
+  const progressText = document.getElementById("progressText");
+  const syllabusDrawer = document.getElementById("syllabusDrawer");
+  const syllabusList = document.getElementById("syllabusList");
 
-    function triggerDownload(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    textareas.forEach(textarea => {
-      textarea.addEventListener("keydown", function(e) {
-        if (e.key === "Tab") {
-          e.preventDefault();
-          const start = this.selectionStart;
-          const end = this.selectionEnd;
-          this.value = this.value.substring(0, start) + "  " + this.value.substring(end);
-          this.selectionStart = this.selectionEnd = start + 2;
-        }
+  function renderSyllabus() {
+    syllabusList.innerHTML = "";
+    lessons.forEach((lesson, idx) => {
+      const li = document.createElement("li");
+      li.className = "syllabus-item" + (idx === currentLesson ? " active" : "");
+      const doneBadge = completedLessons.has(idx) ? '<span style="color:var(--success)">&#10003;</span>' : "";
+      li.innerHTML = `<span>${lesson.title}</span>${doneBadge}`;
+      li.addEventListener("click", () => {
+        syllabusDrawer.classList.remove("open");
+        loadLesson(idx);
       });
+      syllabusList.appendChild(li);
+    });
+  }
 
-      textarea.addEventListener("input", () => {
-        if (textarea.id === "text-code") {
-          saveToLocal();
-        } else {
-          updatePreview();
-        }
-      });
+  function loadLesson(index) {
+    currentLesson = index;
+    const lesson = lessons[index];
+    userCode = { ...lesson.starter };
+    progressText.textContent = `${index + 1} / ${lessons.length}`;
+
+    nextBtn.disabled = !completedLessons.has(index);
+    nextBtn.classList.toggle("unlocked", completedLessons.has(index));
+    prevBtn.style.visibility = index === 0 ? "hidden" : "visible";
+    statusMsg.textContent = "Complete the tasks and click Run.";
+    statusMsg.style.color = "var(--text-muted)";
+
+    renderSyllabus();
+    renderInstructions();
+    switchTab("html");
+    runCode(false);
+  }
+
+  function renderInstructions(results = []) {
+    const lesson = lessons[currentLesson];
+    let tasksHtml = '<div class="task-box"><div class="task-header">Instructions</div>';
+    lesson.tasks.forEach((task, i) => {
+      const passed = results[i] === true || completedLessons.has(currentLesson);
+      tasksHtml += `
+        <div class="task-item">
+          <div class="checkbox ${passed ? "done" : ""}">${passed ? "✓" : ""}</div>
+          <div>${task.text}</div>
+        </div>
+      `;
+    });
+    tasksHtml += "</div>";
+
+    lessonContainer.innerHTML = `
+      <div class="course-crumb">${lesson.module}</div>
+      <h2>${lesson.title}</h2>
+      ${lesson.description}
+      ${tasksHtml}
+      <div class="hint-section">
+        <button class="hint-btn" id="toggleHintBtn">Need a hint?</button>
+        <div class="hint-content" id="hintBox">${lesson.hint}</div>
+      </div>
+    `;
+
+    document.getElementById("toggleHintBtn").addEventListener("click", () => {
+      document.getElementById("hintBox").classList.toggle("visible");
+    });
+  }
+
+  function switchTab(lang) {
+    userCode[activeLang] = codeEditor.value;
+    activeLang = lang;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.classList.toggle("active", tab.dataset.lang === lang);
     });
 
-    window.addEventListener("DOMContentLoaded", loadFromLocal);
-  </script>
+    codeEditor.value = userCode[lang];
+    updateLineNumbers();
+  }
+
+  function updateLineNumbers() {
+    const lines = codeEditor.value.split("\n").length;
+    lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join("<br>");
+  }
+
+  function appendConsole(msg, type = "normal") {
+    const div = document.createElement("div");
+    div.className = "log-line" + (type === "error" ? " log-error" : type === "success" ? " log-success" : "");
+    div.textContent = "> " + msg;
+    consoleOutput.appendChild(div);
+    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+  }
+
+  function runCode(validate = true) {
+    userCode[activeLang] = codeEditor.value;
+    consoleOutput.innerHTML = "";
+
+    const consoleBridge = `
+      <script>
+        const origLog = console.log;
+        console.log = function(...args) {
+          window.parent.postMessage({ type: 'log', data: args.join(' ') }, '*');
+          origLog.apply(console, args);
+        };
+        window.onerror = function(msg) {
+          window.parent.postMessage({ type: 'error', data: msg }, '*');
+        };
+      <\/script>
+    `;
+
+    const fullDoc = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <style>${userCode.css}</style>
+        ${consoleBridge}
+      </head>
+      ${userCode.html}
+      <script>${userCode.js}<\/script>
+      </html>
+    `;
+
+    preview.srcdoc = fullDoc;
+
+    if (validate) {
+      const lesson = lessons[currentLesson];
+      const results = lesson.tasks.map(task => task.check(userCode));
+      renderInstructions(results);
+
+      if (results.every(Boolean)) {
+        completedLessons.add(currentLesson);
+        renderSyllabus();
+        statusMsg.textContent = "Awesome! All checks passed.";
+        statusMsg.style.color = "var(--success)";
+        nextBtn.disabled = false;
+        nextBtn.classList.add("unlocked");
+        appendConsole("KuaduCode Validator: All checks passed!", "success");
+      } else {
+        statusMsg.textContent = "Some tasks are incomplete. Check the instructions.";
+        statusMsg.style.color = "var(--error)";
+      }
+    }
+  }
+
+  window.addEventListener("message", (event) => {
+    if (event.data && event.data.type === "log") {
+      appendConsole(event.data.data);
+    } else if (event.data && event.data.type === "error") {
+      appendConsole(event.data.data, "error");
+    }
+  });
+
+  document.getElementById("syllabusBtn").addEventListener("click", () => {
+    syllabusDrawer.classList.toggle("open");
+  });
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => switchTab(tab.dataset.lang));
+  });
+
+  codeEditor.addEventListener("input", updateLineNumbers);
+  codeEditor.addEventListener("scroll", () => {
+    lineNumbers.scrollTop = codeEditor.scrollTop;
+  });
+
+  codeEditor.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const start = codeEditor.selectionStart;
+      const end = codeEditor.selectionEnd;
+      codeEditor.value = codeEditor.value.substring(0, start) + "  " + codeEditor.value.substring(end);
+      codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
+      updateLineNumbers();
+    }
+  });
+
+  document.getElementById("runBtn").addEventListener("click", () => runCode(true));
+  document.getElementById("resetBtn").addEventListener("click", () => loadLesson(currentLesson));
+  document.getElementById("clearConsole").addEventListener("click", () => consoleOutput.innerHTML = "");
+
+  nextBtn.addEventListener("click", () => {
+    if (currentLesson < lessons.length - 1) {
+      loadLesson(currentLesson + 1);
+    } else {
+      statusMsg.textContent = "Congratulations! You completed the KuaduCode course!";
+    }
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if (currentLesson > 0) {
+      loadLesson(currentLesson - 1);
+    }
+  });
+
+  loadLesson(0);
+</script>
 </body>
 </html>
