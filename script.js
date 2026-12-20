@@ -1009,6 +1009,20 @@ function unlockAudio() {
 document.addEventListener('click', unlockAudio);
 document.addEventListener('keydown', unlockAudio);
 document.addEventListener('touchstart', unlockAudio);
+<audio id="bgAudio" autoplay loop>
+  <source src="/audio/background-music.mp3" type="audio/mpeg">
+  <source src="/audio/background-music.ogg" type="audio/ogg">
+</audio>
+document.addEventListener("DOMContentLoaded", function () {
+  var audio = document.getElementById("bgAudio");
+  if ("canPlayType" in HTMLAudioElement.prototype && audio.canPlayType("audio/mpeg")) {
+    audio.play().catch(function (e) {
+      console.error("Autoplay blocked: ", e);
+    });
+  }
+});
+
+
 
 
 
