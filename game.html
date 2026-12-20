@@ -1,480 +1,866 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Professor's Algorithmic Arena</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KuaduCode Play | Pro Code Duel Arena</title>
+<style>
+  :root {
+    --bg-main: #090d1a;
+    --bg-panel: #11182d;
+    --bg-card: #18223d;
+    --border: #283659;
+    --accent: #ffd300;
+    --accent-glow: rgba(255, 211, 0, 0.35);
+    --cyan: #00f0ff;
+    --cyan-glow: rgba(0, 240, 255, 0.3);
+    --danger: #ff3b6b;
+    --success: #00e676;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #0f172a;
-      color: #e2e8f0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
 
-    header {
-      background-color: #1e293b;
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-    }
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+  header {
+    height: 60px;
+    background: rgba(17, 24, 45, 0.95);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+  }
 
-    h1 {
-      font-size: 16px;
-      font-weight: 700;
-      color: #38bdf8;
-      letter-spacing: 0.5px;
-    }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 1.15rem;
+  }
 
-    .stats {
-      display: flex;
-      gap: 20px;
-      font-size: 13px;
-      font-weight: 600;
-    }
+  .brand-icon {
+    background: var(--accent);
+    color: #000;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-weight: 900;
+  }
 
-    .badge {
-      background-color: #334155;
-      padding: 4px 12px;
-      border-radius: 12px;
-      color: #f8fafc;
-    }
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
 
-    .badge span {
-      color: #38bdf8;
-    }
+  .difficulty-select {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+  }
 
-    main {
-      display: flex;
-      flex: 1;
-      height: calc(100vh - 50px);
-    }
+  .rank-badge {
+    background: linear-gradient(135deg, rgba(255, 211, 0, 0.15), rgba(0, 240, 255, 0.15));
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
 
-    .briefing-pane {
-      width: 40%;
-      background-color: #1e293b;
-      padding: 24px;
-      border-right: 1px solid #334155;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-    }
+  .arena-stage {
+    position: relative;
+    height: 210px;
+    background: radial-gradient(circle at 50% 0%, #1d2b53 0%, #090d1a 80%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 32px;
+  }
 
-    .level-tag {
-      color: #94a3b8;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
+  #arenaCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
 
-    .problem-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 14px;
-    }
+  .hud-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-    .problem-desc {
-      font-size: 14px;
-      line-height: 1.6;
-      color: #cbd5e1;
-      margin-bottom: 20px;
-    }
+  .fighter-card {
+    background: rgba(24, 34, 61, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    width: 280px;
+    backdrop-filter: blur(6px);
+  }
 
-    .spec-box {
-      background-color: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      padding: 14px;
-      font-family: "Fira Code", "Courier New", monospace;
-      font-size: 13px;
-      color: #93c5fd;
-      margin-bottom: 20px;
-      white-space: pre-wrap;
-    }
+  .fighter-card.player {
+    border-left: 4px solid var(--cyan);
+  }
 
-    .nav-buttons {
-      margin-top: auto;
-      display: flex;
-      gap: 10px;
-    }
+  .fighter-card.cpu {
+    border-right: 4px solid var(--danger);
+    text-align: right;
+  }
 
-    .arena-pane {
-      width: 60%;
-      display: flex;
-      flex-direction: column;
-    }
+  .fighter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
 
-    .editor-bar {
-      background-color: #1e293b;
-      padding: 8px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-      font-size: 12px;
-      color: #94a3b8;
-    }
+  .progress-track {
+    height: 8px;
+    background: #090d1a;
+    border-radius: 99px;
+    overflow: hidden;
+  }
 
-    textarea {
-      flex: 1;
-      width: 100%;
-      background-color: #0b1120;
-      color: #f8fafc;
-      border: none;
-      padding: 18px;
-      font-family: "Fira Code", "Courier New", monospace;
-      font-size: 14px;
-      line-height: 1.6;
-      resize: none;
-      outline: none;
-      tab-size: 2;
-    }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.35s ease;
+  }
 
-    .console-pane {
-      height: 38%;
-      background-color: #0f172a;
-      border-top: 2px solid #334155;
-      display: flex;
-      flex-direction: column;
-    }
+  .player .progress-fill {
+    background: linear-gradient(90deg, #0088ff, var(--cyan));
+    box-shadow: 0 0 12px var(--cyan-glow);
+  }
 
-    .console-header {
-      background-color: #1e293b;
-      padding: 8px 16px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #94a3b8;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+  .cpu .progress-fill {
+    background: linear-gradient(90deg, #ff7b00, var(--danger));
+    margin-left: auto;
+  }
 
-    .test-results {
-      flex: 1;
-      padding: 14px 16px;
-      overflow-y: auto;
-      font-family: "Fira Code", "Courier New", monospace;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+  .timer-box {
+    text-align: center;
+    background: rgba(9, 13, 26, 0.9);
+    border: 1px solid var(--border);
+    padding: 10px 24px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  }
 
-    .test-item {
+  .timer-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+  }
+
+  .timer-val {
+    font-family: monospace;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .cpu-status {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    font-family: monospace;
+    font-size: 0.82rem;
+    color: var(--cyan);
+    background: rgba(9, 13, 26, 0.75);
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(0, 240, 255, 0.25);
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 36% 64%;
+    flex: 1;
+    min-height: calc(100vh - 270px);
+  }
+
+  .problem-pane {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow-y: auto;
+  }
+
+  .tag-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .pill-round {
+    background: rgba(255, 211, 0, 0.15);
+    color: var(--accent);
+  }
+
+  .pill-topic {
+    background: rgba(0, 240, 255, 0.12);
+    color: var(--cyan);
+  }
+
+  .problem-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .problem-desc {
+    color: #cbd5e1;
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+
+  .spec-card {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+  }
+
+  .spec-card strong {
+    color: var(--accent);
+  }
+
+  .editor-section {
+    display: flex;
+    flex-direction: column;
+    background: #070a14;
+  }
+
+  .editor-toolbar {
+    height: 44px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+  }
+
+  .file-tab {
+    font-family: monospace;
+    font-size: 0.88rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    color: var(--text-main);
+    border-color: var(--text-muted);
+  }
+
+  .btn-submit {
+    background: var(--accent);
+    color: #000;
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+
+  .btn-submit:hover {
+    opacity: 0.92;
+  }
+
+  .code-area {
+    display: flex;
+    flex: 1;
+    position: relative;
+    min-height: 240px;
+  }
+
+  .gutter {
+    width: 48px;
+    background: #090d1a;
+    border-right: 1px solid #18223d;
+    padding: 16px 8px;
+    text-align: right;
+    font-family: "Fira Code", Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #475569;
+    user-select: none;
+  }
+
+  textarea#codeEditor {
+    flex: 1;
+    background: #070a14;
+    color: #f8fafc;
+    border: none;
+    padding: 16px;
+    font-family: "Fira Code", Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    tab-size: 2;
+  }
+
+  .test-suite-panel {
+    height: 210px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .suite-header {
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+  }
+
+  .suite-results {
+    padding: 12px 20px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .test-card {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: monospace;
+    font-size: 0.82rem;
+  }
+
+  .test-card.pass {
+    border-color: var(--success);
+    background: rgba(0, 230, 118, 0.06);
+  }
+
+  .test-card.fail {
+    border-color: var(--danger);
+    background: rgba(255, 59, 107, 0.06);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 17, 0.85);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 32px;
+    max-width: 460px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal-box h2 {
+    font-size: 1.7rem;
+    margin-bottom: 10px;
+  }
+
+  .modal-stats {
+    background: var(--bg-main);
+    border-radius: 8px;
+    padding: 14px;
+    margin: 18px 0;
+    font-family: monospace;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 900px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .fighter-card {
+      width: 160px;
       padding: 8px 12px;
-      border-radius: 4px;
-      background-color: #1e293b;
-      border-left: 4px solid #64748b;
     }
-
-    .test-item.pass {
-      border-left-color: #10b981;
-      color: #a7f3d0;
-    }
-
-    .test-item.fail {
-      border-left-color: #ef4444;
-      color: #fecaca;
-    }
-
-    button {
-      background-color: #0284c7;
-      color: #ffffff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background-color: #0369a1;
-    }
-
-    button.run-btn {
-      background-color: #059669;
-    }
-
-    button.run-btn:hover {
-      background-color: #047857;
-    }
-
-    button.secondary {
-      background-color: #334155;
-    }
-
-    button.secondary:hover {
-      background-color: #475569;
-    }
-
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    @media (max-width: 850px) {
-      main {
-        flex-direction: column;
-      }
-      .briefing-pane, .arena-pane {
-        width: 100%;
-        height: 50%;
-      }
-    }
-  </style>
+  }
+</style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <h1>PROFESSOR'S ALGORITHMIC ARENA</h1>
+<header>
+  <a href="https://kuaducode.com" class="brand">
+    <span class="brand-icon">&lt;/&gt;</span>
+    <span>KuaduCode <span style="color:var(--accent);">Play</span></span>
+  </a>
+  <div class="nav-pills">
+    <select class="difficulty-select" id="botLevel">
+      <option value="0.55">Bot: Junior Dev</option>
+      <option value="0.9" selected>Bot: Senior Engineer</option>
+      <option value="1.45">Bot: Principal Architect</option>
+    </select>
+    <div class="rank-badge" id="ratingDisplay">ELO: 1400 | Pro</div>
+  </div>
+</header>
+
+<section class="arena-stage">
+  <canvas id="arenaCanvas"></canvas>
+  <div class="hud-top">
+    <div class="fighter-card player">
+      <div class="fighter-header">
+        <span style="color:var(--cyan);">YOU (Developer)</span>
+        <span id="playerScore">0 / 3</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="playerBar"></div>
+      </div>
     </div>
-    <div class="stats">
-      <div class="badge">Rank: <span id="rank-display">Assistant Lecturer</span></div>
-      <div class="badge">Solved: <span id="score-display">0 / 5</span></div>
+
+    <div class="timer-box">
+      <div class="timer-label">Round Clock</div>
+      <div class="timer-val" id="clock">00:00</div>
     </div>
-  </header>
 
-  <main>
-    <section class="briefing-pane">
-      <div class="level-tag" id="level-tag">Challenge 1 of 5</div>
-      <h2 class="problem-title" id="problem-title"></h2>
-      <p class="problem-desc" id="problem-desc"></p>
-      <div class="spec-box" id="problem-spec"></div>
-      <div class="nav-buttons">
-        <button class="secondary" id="prev-btn" onclick="changeLevel(-1)">Previous</button>
-        <button class="secondary" onclick="resetStarter()">Reset Code</button>
-        <button id="next-btn" onclick="changeLevel(1)">Next Challenge</button>
+    <div class="fighter-card cpu">
+      <div class="fighter-header">
+        <span id="cpuScore">0 / 3</span>
+        <span style="color:var(--danger);">KUADUBOT AI</span>
       </div>
-    </section>
+      <div class="progress-track">
+        <div class="progress-fill" id="cpuBar"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cpu-status" id="cpuFeed">KuaduBot is analyzing AST complexity...</div>
+</section>
 
-    <section class="arena-pane">
-      <div class="editor-bar">
-        <span>solution.js (ES6+)</span>
-        <button class="run-btn" onclick="runTests()">Run Test Suite (Ctrl + Enter)</button>
-      </div>
-      <textarea id="code-editor" spellcheck="false"></textarea>
-      <div class="console-pane">
-        <div class="console-header">
-          <span>Automated Unit Test Runner</span>
-          <span id="exec-time"></span>
-        </div>
-        <div class="test-results" id="test-results">
-          <div class="test-item">Write your implementation above and click "Run Test Suite" to verify against edge cases.</div>
-        </div>
-      </div>
-    </section>
-  </main>
+<main class="workspace">
+  <aside class="problem-pane">
+    <div class="tag-row">
+      <span class="pill pill-round" id="roundBadge">Round 1 of 3</span>
+      <span class="pill pill-topic" id="topicBadge">Algorithms</span>
+    </div>
+    <h1 class="problem-title" id="problemTitle">Loading Challenge...</h1>
+    <p class="problem-desc" id="problemDesc"></p>
+    <div class="spec-card" id="problemSpec"></div>
+  </aside>
 
-  <script>
-    const challenges = [
-      {
-        title: "1. Higher-Order Memoization",
-        desc: "Implement a generic memoize(fn) higher-order function that caches results of pure functions accepting arbitrary primitive arguments. Ensure distinct argument signatures do not collide.",
-        spec: "Signature: function memoize(fn)\nConstraint: Must invoke fn only once per unique argument tuple.\nExample: const fastAdd = memoize((a, b) => a + b);",
-        starter: "function memoize(fn) {\n  \n}",
-        test: (userCode) => {
-          const fn = new Function(`${userCode}; return memoize;`)();
-          let calls = 0;
-          const compute = fn((a, b) => {
-            calls++;
-            return a * b;
-          });
-          const r1 = compute(6, 7);
-          const r2 = compute(6, 7);
-          const r3 = compute(7, 6);
-          return [
-            { name: "Returns accurate computation (6 * 7 = 42)", pass: r1 === 42 && r2 === 42 },
-            { name: "Serves cached result on duplicate call", pass: calls === 1 || (r3 === 42 && calls === 2) },
-            { name: "Differentiates argument order (6,7 vs 7,6)", pass: r3 === 42 && calls === 2 }
-          ];
-        }
-      },
-      {
-        title: "2. Topological Dependency Resolver",
-        desc: "Given a directed acyclic graph (DAG) represented as an object mapping module names to arrays of dependencies, return a valid execution order array. Throw an Error if a circular dependency exists.",
-        spec: "Signature: function resolveOrder(graph)\nInput: { app: ['auth', 'db'], auth: ['db'], db: [] }\nOutput: ['db', 'auth', 'app']",
-        starter: "function resolveOrder(graph) {\n  \n}",
-        test: (userCode) => {
-          const fn = new Function(`${userCode}; return resolveOrder;`)();
-          const res1 = fn({ app: ["auth", "db"], auth: ["db"], db: [] });
-          let cycleCaught = false;
-          try {
-            fn({ a: ["b"], b: ["a"] });
-          } catch (e) {
-            cycleCaught = true;
-          }
-          return [
-            { name: "Resolves valid DAG dependency chain", pass: JSON.stringify(res1) === JSON.stringify(["db", "auth", "app"]) },
-            { name: "Detects circular dependency and throws Error", pass: cycleCaught }
-          ];
-        }
-      },
-      {
-        title: "3. Deep Structural Equality",
-        desc: "Implement deepEqual(a, b) to determine structural equivalence between arbitrary nested JavaScript objects, arrays, and primitives without relying on JSON.stringify key ordering.",
-        spec: "Signature: function deepEqual(a, b)\nExample: deepEqual({ x: 1, y: [2, 3] }, { y: [2, 3], x: 1 }) === true",
-        starter: "function deepEqual(a, b) {\n  \n}",
-        test: (userCode) => {
-          const fn = new Function(`${userCode}; return deepEqual;`)();
-          return [
-            { name: "Handles unordered object keys", pass: fn({ x: 1, y: { z: 2 } }, { y: { z: 2 }, x: 1 }) === true },
-            { name: "Distinguishes arrays from objects", pass: fn([1, 2], { 0: 1, 1: 2 }) === false },
-            { name: "Handles null and primitive mismatches", pass: fn(null, {}) === false && fn(42, "42") === false }
-          ];
-        }
-      },
-      {
-        title: "4. Functional Currying",
-        desc: "Implement curry(fn) which transforms a function of fixed arity N into a sequence of unary or partial-application functions until all N arguments are supplied.",
-        spec: "Signature: function curry(fn)\nExample: const sum3 = curry((a, b, c) => a + b + c);\nsum3(1)(2)(3) === 6 && sum3(1, 2)(3) === 6",
-        starter: "function curry(fn) {\n  \n}",
-        test: (userCode) => {
-          const fn = new Function(`${userCode}; return curry;`)();
-          const sum = fn((a, b, c) => a + b + c);
-          return [
-            { name: "Supports single-argument chaining sum(1)(2)(3)", pass: sum(1)(2)(3) === 6 },
-            { name: "Supports partial application sum(1, 2)(3)", pass: sum(1, 2)(3) === 6 },
-            { name: "Supports full immediate call sum(1, 2, 3)", pass: sum(1, 2, 3) === 6 }
-          ];
-        }
-      },
-      {
-        title: "5. Levenshtein Edit Distance",
-        desc: "Compute the minimum number of single-character insertions, deletions, or substitutions required to transform string s1 into string s2 using dynamic programming.",
-        spec: "Signature: function editDistance(s1, s2)\nComplexity Target: O(m * n) time\nExample: editDistance('kitten', 'sitting') === 3",
-        starter: "function editDistance(s1, s2) {\n  \n}",
-        test: (userCode) => {
-          const fn = new Function(`${userCode}; return editDistance;`)();
-          return [
-            { name: "Computes 'kitten' -> 'sitting' (3)", pass: fn("kitten", "sitting") === 3 },
-            { name: "Computes 'algorithm' -> 'altruistic' (6)", pass: fn("algorithm", "altruistic") === 6 },
-            { name: "Handles empty string edge case", pass: fn("", "abc") === 3 && fn("", "") === 0 }
-          ];
-        }
+  <section class="editor-section">
+    <div class="editor-toolbar">
+      <div class="file-tab">solution.js <span style="color:var(--text-muted); font-size:0.78rem;">(Node / ES2026)</span></div>
+      <div class="toolbar-actions">
+        <button class="btn btn-ghost" id="resetCodeBtn">Reset Signature</button>
+        <button class="btn btn-submit" id="runTestsBtn">Execute &amp; Deploy &#9889;</button>
+      </div>
+    </div>
+
+    <div class="code-area">
+      <div class="gutter" id="gutter">1</div>
+      <textarea id="codeEditor" spellcheck="false"></textarea>
+    </div>
+
+    <div class="test-suite-panel">
+      <div class="suite-header">
+        <span>Automated Unit Test Runner</span>
+        <span id="perfMetric">Runtime: -- ms</span>
+      </div>
+      <div class="suite-results" id="suiteResults"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="resultModal">
+  <div class="modal-box">
+    <h2 id="modalTitle">Round Complete</h2>
+    <p id="modalSubtitle" style="color:var(--text-muted);"></p>
+    <div class="modal-stats" id="modalStats"></div>
+    <button class="btn btn-submit" id="nextActionBtn" style="width:100%; padding:12px;">Continue</button>
+  </div>
+</div>
+
+<script>
+  const challenges = [
+    {
+      topic: "Array Optimization",
+      title: "Two-Sum Pair Indices",
+      desc: "Given an array of integers <code>nums</code> and an integer <code>target</code>, return the indices <code>[i, j]</code> of the two numbers that add up to <code>target</code>. Aim for <code>O(n)</code> time complexity using a hash map.",
+      spec: "<strong>Signature:</strong> function solve(nums, target)<br><strong>Input:</strong> nums = [2, 7, 11, 15], target = 9<br><strong>Output:</strong> [0, 1]",
+      starter: "function solve(nums, target) {\n  const seen = new Map();\n  \n}",
+      tests: [
+        { args: [[2, 7, 11, 15], 9], expected: [0, 1] },
+        { args: [[3, 2, 4], 6], expected: [1, 2] },
+        { args: [[15, 22, 8, 19, 3], 11], expected: [2, 4] }
+      ]
+    },
+    {
+      topic: "String & Stack Logic",
+      title: "Balanced Bracket Validator",
+      desc: "Determine whether an input string containing only <code>(</code>, <code>)</code>, <code>{</code>, <code>}</code>, <code>[</code>, and <code>]</code> has valid, properly nested closing brackets.",
+      spec: "<strong>Signature:</strong> function solve(str)<br><strong>Input:</strong> '{[()]}'<br><strong>Output:</strong> true",
+      starter: "function solve(str) {\n  const stack = [];\n  \n}",
+      tests: [
+        { args: ["{[()]}"], expected: true },
+        { args: ["([)]"], expected: false },
+        { args: ["(([]){})"], expected: true }
+      ]
+    },
+    {
+      topic: "Data Compression",
+      title: "Run-Length Encoder",
+      desc: "Implement lossless run-length encoding on an uppercase string by compressing consecutive identical characters into <code>count + char</code>.",
+      spec: "<strong>Signature:</strong> function solve(input)<br><strong>Input:</strong> 'AAABBC'<br><strong>Output:</strong> '3A2B1C'",
+      starter: "function solve(input) {\n  if (!input) return '';\n  \n}",
+      tests: [
+        { args: ["AAABBC"], expected: "3A2B1C" },
+        { args: ["WWWWAAADEX"], expected: "4W3A1D1E1X" },
+        { args: ["K"], expected: "1K" }
+      ]
+    }
+  ];
+
+  const botMessages = [
+    "KuaduBot is evaluating Big-O memory footprint...",
+    "KuaduBot initialized hash table lookup...",
+    "KuaduBot passing edge-case assertions...",
+    "KuaduBot compiling V8 bytecode...",
+    "KuaduBot optimizing loop invariants..."
+  ];
+
+  let roundIndex = 0;
+  let playerWins = 0;
+  let cpuWins = 0;
+  let elo = 1400;
+  let seconds = 0;
+  let cpuProgress = 0;
+  let roundActive = true;
+  let loopInterval = null;
+
+  const codeEditor = document.getElementById("codeEditor");
+  const gutter = document.getElementById("gutter");
+  const suiteResults = document.getElementById("suiteResults");
+  const perfMetric = document.getElementById("perfMetric");
+  const clockEl = document.getElementById("clock");
+  const cpuBar = document.getElementById("cpuBar");
+  const playerBar = document.getElementById("playerBar");
+  const cpuFeed = document.getElementById("cpuFeed");
+  const resultModal = document.getElementById("resultModal");
+
+  function updateGutter() {
+    const count = codeEditor.value.split("\n").length;
+    gutter.innerHTML = Array.from({ length: count }, (_, i) => i + 1).join("<br>");
+  }
+
+  function loadRound(idx) {
+    roundIndex = idx;
+    roundActive = true;
+    seconds = 0;
+    cpuProgress = 0;
+    cpuBar.style.width = "0%";
+    playerBar.style.width = "0%";
+    perfMetric.textContent = "Runtime: -- ms";
+
+    const ch = challenges[idx];
+    document.getElementById("roundBadge").textContent = `Round ${idx + 1} of ${challenges.length}`;
+    document.getElementById("topicBadge").textContent = ch.topic;
+    document.getElementById("problemTitle").textContent = ch.title;
+    document.getElementById("problemDesc").innerHTML = ch.desc;
+    document.getElementById("problemSpec").innerHTML = ch.spec;
+    codeEditor.value = ch.starter;
+    updateGutter();
+
+    suiteResults.innerHTML = ch.tests.map((t, i) => `
+      <div class="test-card">
+        <div><strong>Case #${i + 1}:</strong> Pending</div>
+        <div style="color:var(--text-muted); margin-top:4px;">Input: ${JSON.stringify(t.args)}</div>
+      </div>
+    `).join("");
+
+    clearInterval(loopInterval);
+    loopInterval = setInterval(tickArena, 1000);
+  }
+
+  function tickArena() {
+    if (!roundActive) return;
+    seconds++;
+    const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const secs = String(seconds % 60).padStart(2, "0");
+    clockEl.textContent = `${mins}:${secs}`;
+
+    const speed = parseFloat(document.getElementById("botLevel").value);
+    cpuProgress = Math.min(100, cpuProgress + speed * (1.2 + Math.random()));
+    cpuBar.style.width = cpuProgress + "%";
+
+    if (seconds % 3 === 0) {
+      cpuFeed.textContent = botMessages[Math.floor(Math.random() * botMessages.length)];
+    }
+
+    if (cpuProgress >= 100) {
+      finishRound(false, 0);
+    }
+  }
+
+  function runUserSolution() {
+    if (!roundActive) return;
+    const ch = challenges[roundIndex];
+    const source = codeEditor.value;
+    let passedCount = 0;
+    const cards = [];
+
+    const startTime = performance.now();
+    let userFn;
+
+    try {
+      userFn = new Function(`${source}; return solve;`)();
+      if (typeof userFn !== "function") {
+        throw new Error("Function solve() not found.");
       }
-    ];
-
-    const ranks = [
-      "Assistant Lecturer",
-      "Senior Lecturer",
-      "Associate Professor",
-      "Full Professor",
-      "Chair of Computer Science",
-      "Turing Laureate"
-    ];
-
-    let currentIndex = 0;
-    const savedSolutions = JSON.parse(localStorage.getItem("prof_arena_code") || "{}");
-    const solvedSet = new Set(JSON.parse(localStorage.getItem("prof_arena_solved") || "[]"));
-
-    const editor = document.getElementById("code-editor");
-    const resultsBox = document.getElementById("test-results");
-
-    function loadChallenge(index) {
-      currentIndex = index;
-      const item = challenges[index];
-      document.getElementById("level-tag").textContent = `Challenge ${index + 1} of ${challenges.length}`;
-      document.getElementById("problem-title").textContent = item.title;
-      document.getElementById("problem-desc").textContent = item.desc;
-      document.getElementById("problem-spec").textContent = item.spec;
-      editor.value = savedSolutions[index] || item.starter;
-      document.getElementById("prev-btn").disabled = index === 0;
-      document.getElementById("next-btn").disabled = index === challenges.length - 1;
-      resultsBox.innerHTML = `<div class="test-item">Ready to evaluate ${item.title}.</div>`;
-      document.getElementById("exec-time").textContent = "";
-      updateStats();
+    } catch (err) {
+      suiteResults.innerHTML = `<div class="test-card fail"><strong>Syntax / Compile Error:</strong><br>${err.message}</div>`;
+      return;
     }
 
-    function updateStats() {
-      document.getElementById("score-display").textContent = `${solvedSet.size} / ${challenges.length}`;
-      document.getElementById("rank-display").textContent = ranks[solvedSet.size];
-    }
-
-    function changeLevel(delta) {
-      saveCurrentCode();
-      const next = currentIndex + delta;
-      if (next >= 0 && next < challenges.length) {
-        loadChallenge(next);
-      }
-    }
-
-    function resetStarter() {
-      editor.value = challenges[currentIndex].starter;
-      saveCurrentCode();
-    }
-
-    function saveCurrentCode() {
-      savedSolutions[currentIndex] = editor.value;
-      localStorage.setItem("prof_arena_code", JSON.stringify(savedSolutions));
-    }
-
-    function runTests() {
-      saveCurrentCode();
-      resultsBox.innerHTML = "";
-      const start = performance.now();
+    ch.tests.forEach((t, idx) => {
       try {
-        const outcomes = challenges[currentIndex].test(editor.value);
-        const elapsed = (performance.now() - start).toFixed(2);
-        document.getElementById("exec-time").textContent = `${elapsed} ms`;
-        let allPassed = true;
-        outcomes.forEach(t => {
-          const div = document.createElement("div");
-          div.className = `test-item ${t.pass ? "pass" : "fail"}`;
-          div.textContent = `${t.pass ? "[PASS]" : "[FAIL]"} ${t.name}`;
-          resultsBox.appendChild(div);
-          if (!t.pass) allPassed = false;
-        });
-        if (allPassed) {
-          solvedSet.add(currentIndex);
-          localStorage.setItem("prof_arena_solved", JSON.stringify([...solvedSet]));
-          updateStats();
-        }
-      } catch (err) {
-        const div = document.createElement("div");
-        div.className = "test-item fail";
-        div.textContent = `[RUNTIME ERROR] ${err.message}`;
-        resultsBox.appendChild(div);
-      }
-    }
+        const clonedArgs = JSON.parse(JSON.stringify(t.args));
+        const actual = userFn(...clonedArgs);
+        const isMatch = JSON.stringify(actual) === JSON.stringify(t.expected);
+        if (isMatch) passedCount++;
 
-    editor.addEventListener("keydown", function(e) {
-      if (e.key === "Tab") {
-        e.preventDefault();
-        const start = this.selectionStart;
-        const end = this.selectionEnd;
-        this.value = this.value.substring(0, start) + "  " + this.value.substring(end);
-        this.selectionStart = this.selectionEnd = start + 2;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        runTests();
+        cards.push(`
+          <div class="test-card ${isMatch ? "pass" : "fail"}">
+            <div><strong>Case #${idx + 1}:</strong> ${isMatch ? "PASSED" : "FAILED"}</div>
+            <div>Expected: ${JSON.stringify(t.expected)}</div>
+            <div>Received: ${JSON.stringify(actual)}</div>
+          </div>
+        `);
+      } catch (runtimeErr) {
+        cards.push(`
+          <div class="test-card fail">
+            <div><strong>Case #${idx + 1}:</strong> RUNTIME ERROR</div>
+            <div>${runtimeErr.message}</div>
+          </div>
+        `);
       }
     });
 
-    editor.addEventListener("input", saveCurrentCode);
+    const elapsed = (performance.now() - startTime).toFixed(2);
+    perfMetric.textContent = `Runtime: ${elapsed} ms`;
+    suiteResults.innerHTML = cards.join("");
 
-    window.addEventListener("DOMContentLoaded", () => loadChallenge(0));
-  </script>
+    const pct = Math.round((passedCount / ch.tests.length) * 100);
+    playerBar.style.width = pct + "%";
+
+    if (passedCount === ch.tests.length) {
+      finishRound(true, elapsed);
+    }
+  }
+
+  function finishRound(playerWon, runtimeMs) {
+    roundActive = false;
+    clearInterval(loopInterval);
+
+    if (playerWon) {
+      playerWins++;
+      elo += 25;
+      document.getElementById("modalTitle").textContent = "Victory! Deployed First";
+      document.getElementById("modalTitle").style.color = "var(--success)";
+      document.getElementById("modalSubtitle").textContent = "You outpaced KuaduBot with clean passing assertions.";
+    } else {
+      cpuWins++;
+      elo = Math.max(1000, elo - 15);
+      document.getElementById("modalTitle").textContent = "KuaduBot Deployed First";
+      document.getElementById("modalTitle").style.color = "var(--danger)";
+      document.getElementById("modalSubtitle").textContent = "The AI rival completed the benchmark before your deployment.";
+    }
+
+    document.getElementById("playerScore").textContent = `${playerWins} / ${challenges.length}`;
+    document.getElementById("cpuScore").textContent = `${cpuWins} / ${challenges.length}`;
+    document.getElementById("ratingDisplay").textContent = `ELO: ${elo} | ${elo >= 1450 ? "Architect" : "Pro"}`;
+
+    document.getElementById("modalStats").innerHTML = `
+      Time Elapsed: ${clockEl.textContent}<br>
+      Execution Speed: ${playerWon ? runtimeMs + " ms" : "Incomplete"}<br>
+      Updated Rating: ${elo} ELO
+    `;
+
+    const nextBtn = document.getElementById("nextActionBtn");
+    if (roundIndex < challenges.length - 1) {
+      nextBtn.textContent = "Next Challenge \u2192";
+    } else {
+      nextBtn.textContent = "Restart Match";
+    }
+
+    resultModal.classList.add("show");
+  }
+
+  document.getElementById("nextActionBtn").addEventListener("click", () => {
+    resultModal.classList.remove("show");
+    if (roundIndex < challenges.length - 1) {
+      loadRound(roundIndex + 1);
+    } else {
+      playerWins = 0;
+      cpuWins = 0;
+      document.getElementById("playerScore").textContent = `0 / ${challenges.length}`;
+      document.getElementById("cpuScore").textContent = `0 / ${challenges.length}`;
+      loadRound(0);
+    }
+  });
+
+  document.getElementById("runTestsBtn").addEventListener("click", runUserSolution);
+  document.getElementById("resetCodeBtn").addEventListener("click", () => {
+    codeEditor.value = challenges[roundIndex].starter;
+    updateGutter();
+  });
+
+  codeEditor.addEventListener("input", updateGutter);
+  codeEditor.addEventListener("scroll", () => {
+    gutter.scrollTop = codeEditor.scrollTop;
+  });
+
+  codeEditor.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const start = codeEditor.selectionStart;
+      const end = codeEditor.selectionEnd;
+      codeEditor.value = codeEditor.value.substring(0, start) + "  " + codeEditor.value.substring(end);
+      codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
+      updateGutter();
+    }
+  });
+
+  const canvas = document.getElementById("arenaCanvas");
+  const ctx = canvas.getContext("2d");
+  let gridOffset = 0;
+
+  function render3DArena() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.14)";
+    ctx.lineWidth = 1;
+
+    const horizon = h * 0.35;
+    const centerX = w / 2;
+
+    for (let i = -14; i <= 14; i++) {
+      ctx.beginPath();
+      ctx.moveTo(centerX + i * 35, horizon);
+      ctx.lineTo(centerX + i * 160, h);
+      ctx.stroke();
+    }
+
+    gridOffset = (gridOffset + 0.6) % 24;
+    for (let y = horizon; y < h; y += 22) {
+      const progress = (y - horizon) / (h - horizon);
+      const drawY = y + gridOffset * progress;
+      if (drawY < h) {
+        ctx.beginPath();
+        ctx.moveTo(0, drawY);
+        ctx.lineTo(w, drawY);
+        ctx.stroke();
+      }
+    }
+
+    requestAnimationFrame(render3DArena);
+  }
+
+  render3DArena();
+  loadRound(0);
+</script>
 </body>
 </html>
