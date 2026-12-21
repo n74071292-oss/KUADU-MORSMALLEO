@@ -978,50 +978,6 @@ async function loadBackgroundAudio(url) {
     }
 }
 
-function playBackgroundAudio() {
-    if (!audioBuffer || isPlaying) return;
-
-    if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-    }
-
-    sourceNode = audioCtx.createBufferSource();
-    sourceNode.buffer = audioBuffer;
-    sourceNode.loop = true;
-    sourceNode.connect(gainNode);
-    sourceNode.start(0);
-    isPlaying = true;
-}
-
-function setVolume(level, fadeTime = 1) {
-    gainNode.gain.setTargetAtTime(level, audioCtx.currentTime, fadeTime);
-}
-
-loadBackgroundAudio('https://wikimedia.org');
-
-function unlockAudio() {
-    playBackgroundAudio();
-    document.removeEventListener('click', unlockAudio);
-    document.removeEventListener('keydown', unlockAudio);
-    document.removeEventListener('touchstart', unlockAudio);
-}
-
-document.addEventListener('click', unlockAudio);
-document.addEventListener('keydown', unlockAudio);
-document.addEventListener('touchstart', unlockAudio);
-<audio id="bgAudio" autoplay loop>
-  <source src="/audio/background-music.mp3" type="audio/mpeg">
-  <source src="/audio/background-music.ogg" type="audio/ogg">
-</audio>
-document.addEventListener("DOMContentLoaded", function () {
-  var audio = document.getElementById("bgAudio");
-  if ("canPlayType" in HTMLAudioElement.prototype && audio.canPlayType("audio/mpeg")) {
-    audio.play().catch(function (e) {
-      console.error("Autoplay blocked: ", e);
-    });
-  }
-});
-
 
 
 
