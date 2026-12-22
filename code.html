@@ -1,913 +1,1443 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KuaduCode | Interactive Code Lab</title>
-<style>
-  :root {
-    --bg-dark: #10162f;
-    --bg-panel: #18223d;
-    --bg-editor: #0b1021;
-    --border: #2b385b;
-    --accent: #ffd300;
-    --accent-hover: #e6be00;
-    --brand-blue: #3a10e5;
-    --text-main: #ffffff;
-    --text-muted: #a3b1cc;
-    --success: #00d26a;
-    --error: #ff4d4d;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-
-  body {
-    background-color: var(--bg-dark);
-    color: var(--text-main);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  header {
-    height: 54px;
-    background-color: var(--bg-panel);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    z-index: 20;
-  }
-
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .syllabus-toggle {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-main);
-    padding: 6px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .syllabus-toggle:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .logo {
-    font-weight: 800;
-    font-size: 1.15rem;
-    letter-spacing: 0.5px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: var(--text-main);
-  }
-
-  .logo-badge {
-    background: var(--accent);
-    color: #000;
-    padding: 2px 7px;
-    border-radius: 3px;
-    font-family: monospace;
-    font-weight: 900;
-  }
-
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 0.88rem;
-  }
-
-  .owner-tag {
-    color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.06);
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-  }
-
-  .owner-tag strong {
-    color: var(--accent);
-  }
-
-  .syllabus-drawer {
-    position: fixed;
-    top: 54px;
-    left: -320px;
-    width: 320px;
-    height: calc(100vh - 108px);
-    background-color: var(--bg-panel);
-    border-right: 1px solid var(--border);
-    z-index: 15;
-    transition: left 0.25s ease;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .syllabus-drawer.open {
-    left: 0;
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
-  }
-
-  .syllabus-title {
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--border);
-    font-weight: 700;
-    font-size: 1rem;
-  }
-
-  .syllabus-list {
-    list-style: none;
-    overflow-y: auto;
-    flex: 1;
-  }
-
-  .syllabus-item {
-    padding: 14px 20px;
-    border-bottom: 1px solid rgba(43, 56, 91, 0.5);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    transition: background 0.15s;
-  }
-
-  .syllabus-item:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    color: var(--text-main);
-  }
-
-  .syllabus-item.active {
-    background-color: rgba(255, 211, 0, 0.1);
-    color: var(--accent);
-    font-weight: 600;
-    border-left: 3px solid var(--accent);
-  }
-
-  main {
-    display: flex;
-    flex: 1;
-    height: calc(100vh - 108px);
-  }
-
-  .pane {
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--border);
-  }
-
-  .pane-header {
-    height: 38px;
-    background-color: var(--bg-panel);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--text-muted);
-  }
-
-  .instructions-pane {
-    width: 32%;
-    background-color: var(--bg-dark);
-    overflow-y: auto;
-  }
-
-  .instructions-content {
-    padding: 24px;
-    line-height: 1.65;
-  }
-
-  .course-crumb {
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--accent);
-    margin-bottom: 6px;
-    font-weight: 700;
-  }
-
-  .instructions-content h2 {
-    font-size: 1.45rem;
-    margin-bottom: 14px;
-    color: var(--text-main);
-  }
-
-  .instructions-content p {
-    margin-bottom: 16px;
-    color: #d0d8e8;
-    font-size: 0.94rem;
-  }
-
-  .task-box {
-    background-color: var(--bg-panel);
-    border-left: 4px solid var(--accent);
-    padding: 16px;
-    border-radius: 4px;
-    margin-top: 20px;
-  }
-
-  .task-header {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--text-muted);
-    margin-bottom: 12px;
-    font-weight: 700;
-  }
-
-  .task-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 14px;
-    font-size: 0.92rem;
-  }
-
-  .task-item:last-child {
-    margin-bottom: 0;
-  }
-
-  .checkbox {
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--text-muted);
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 2px;
-    font-weight: bold;
-    font-size: 12px;
-    transition: all 0.2s;
-  }
-
-  .checkbox.done {
-    background-color: var(--success);
-    border-color: var(--success);
-    color: #000;
-  }
-
-  .hint-section {
-    margin-top: 20px;
-  }
-
-  .hint-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--accent);
-    padding: 7px 14px;
-    border-radius: 4px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  .hint-btn:hover {
-    background: rgba(255, 211, 0, 0.08);
-  }
-
-  .hint-content {
-    display: none;
-    margin-top: 10px;
-    padding: 12px;
-    background-color: #131b36;
-    border: 1px dashed var(--border);
-    border-radius: 4px;
-    font-size: 0.88rem;
-    color: #b8c4dc;
-  }
-
-  .hint-content.visible {
-    display: block;
-  }
-
-  code {
-    background-color: rgba(255, 255, 255, 0.1);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: "Fira Code", Consolas, monospace;
-    font-size: 0.88em;
-    color: var(--accent);
-  }
-
-  .editor-pane {
-    width: 38%;
-    background-color: var(--bg-editor);
-  }
-
-  .tabs {
-    display: flex;
-    height: 100%;
-  }
-
-  .tab {
-    padding: 0 16px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    border-right: 1px solid var(--border);
-    color: var(--text-muted);
-    text-transform: none;
-    font-family: monospace;
-    font-size: 0.88rem;
-  }
-
-  .tab.active {
-    background-color: var(--bg-editor);
-    color: var(--accent);
-    border-bottom: 2px solid var(--accent);
-  }
-
-  .editor-wrapper {
-    display: flex;
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .line-numbers {
-    width: 45px;
-    background-color: var(--bg-editor);
-    border-right: 1px solid #1c2541;
-    color: #4a5a82;
-    padding: 16px 8px;
-    text-align: right;
-    font-family: "Fira Code", Consolas, monospace;
-    font-size: 14px;
-    line-height: 1.5;
-    user-select: none;
-  }
-
-  textarea.code-input {
-    flex: 1;
-    background-color: var(--bg-editor);
-    color: #f8f8f2;
-    border: none;
-    padding: 16px;
-    font-family: "Fira Code", Consolas, monospace;
-    font-size: 14px;
-    line-height: 1.5;
-    resize: none;
-    outline: none;
-    tab-size: 2;
-  }
-
-  .editor-controls {
-    padding: 12px 16px;
-    background-color: var(--bg-panel);
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .btn {
-    padding: 8px 18px;
-    border: none;
-    border-radius: 4px;
-    font-weight: 700;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.15s ease;
-  }
-
-  .btn-run {
-    background-color: var(--accent);
-    color: #000;
-  }
-
-  .btn-run:hover {
-    background-color: var(--accent-hover);
-  }
-
-  .btn-reset {
-    background-color: transparent;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-  }
-
-  .btn-reset:hover {
-    color: var(--text-main);
-    border-color: var(--text-muted);
-  }
-
-  .output-pane {
-    width: 30%;
-    border-right: none;
-    background-color: #ffffff;
-  }
-
-  .browser-bar {
-    background-color: #e9edf5;
-    padding: 6px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid #cfd7e6;
-  }
-
-  .browser-dots {
-    display: flex;
-    gap: 5px;
-  }
-
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: #bcc6da;
-  }
-
-  .browser-url {
-    flex: 1;
-    background: #ffffff;
-    color: #4a5568;
-    font-size: 0.78rem;
-    padding: 3px 10px;
-    border-radius: 4px;
-    font-family: monospace;
-  }
-
-  iframe#preview {
-    flex: 1;
-    width: 100%;
-    border: none;
-    background-color: #fff;
-  }
-
-  .console-box {
-    height: 165px;
-    background-color: #090d1a;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .console-output {
-    flex: 1;
-    padding: 10px 16px;
-    font-family: monospace;
-    font-size: 13px;
-    overflow-y: auto;
-    color: #d0d8e8;
-  }
-
-  .log-line {
-    margin-bottom: 4px;
-    border-bottom: 1px solid #161f38;
-    padding-bottom: 2px;
-  }
-
-  .log-error {
-    color: var(--error);
-  }
-
-  .log-success {
-    color: var(--success);
-  }
-
-  footer {
-    height: 54px;
-    background-color: var(--bg-panel);
-    border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
-    z-index: 20;
-  }
-
-  .footer-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .copyright {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-
-  .status-msg {
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .nav-btns {
-    display: flex;
-    gap: 12px;
-  }
-
-  .btn-next {
-    background-color: #2b385b;
-    color: var(--text-muted);
-    cursor: not-allowed;
-  }
-
-  .btn-next.unlocked {
-    background-color: var(--success);
-    color: #000;
-    cursor: pointer;
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <div class="header-left">
-    <button class="syllabus-toggle" id="syllabusBtn">&#9776; Syllabus</button>
-    <a href="#" class="logo">
-      <span class="logo-badge">&lt;/&gt;</span>
-      <span>KUADUCODE</span>
-    </a>
-  </div>
-  <div class="header-right">
-    <span class="owner-tag">Platform by <strong>KuaduCode</strong></span>
-    <span id="progressText" style="color: var(--text-muted); font-weight: 600;">1 / 4</span>
-  </div>
-</header>
-
-<aside class="syllabus-drawer" id="syllabusDrawer">
-  <div class="syllabus-title">Web Development Path</div>
-  <ul class="syllabus-list" id="syllabusList"></ul>
-</aside>
-
-<main>
-  <section class="pane instructions-pane">
-    <div class="pane-header">Learn</div>
-    <div class="instructions-content" id="lessonContainer"></div>
-  </section>
-
-  <section class="pane editor-pane">
-    <div class="pane-header" style="padding-left: 0;">
-      <div class="tabs">
-        <div class="tab active" data-lang="html">index.html</div>
-        <div class="tab" data-lang="css">style.css</div>
-        <div class="tab" data-lang="js">script.js</div>
-      </div>
-    </div>
-    <div class="editor-wrapper">
-      <div class="line-numbers" id="lineNumbers">1</div>
-      <textarea class="code-input" id="codeEditor" spellcheck="false"></textarea>
-    </div>
-    <div class="editor-controls">
-      <button class="btn btn-reset" id="resetBtn">Reset Workspace</button>
-      <button class="btn btn-run" id="runBtn">Run &#9654;</button>
-    </div>
-  </section>
-
-  <section class="pane output-pane">
-    <div class="pane-header">Web Browser</div>
-    <div class="browser-bar">
-      <div class="browser-dots">
-        <span class="dot"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-      </div>
-      <div class="browser-url">https://kuaducode.com</div>
-    </div>
-    <iframe id="preview"></iframe>
-    <div class="console-box">
-      <div class="pane-header" style="height: 30px; font-size: 0.75rem;">
-        <span>Console</span>
-        <span style="cursor:pointer;" id="clearConsole">Clear</span>
-      </div>
-      <div class="console-output" id="consoleOutput"></div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="footer-left">
-    <span class="copyright">&copy; 2026 KuaduCode</span>
-    <span style="color: var(--border);">|</span>
-    <div class="status-msg" id="statusMsg">Complete the tasks and click Run.</div>
-  </div>
-  <div class="nav-btns">
-    <button class="btn btn-reset" id="prevBtn">Back</button>
-    <button class="btn btn-next" id="nextBtn" disabled>Next &rarr;</button>
-  </div>
-</footer>
-
-<script>
-  const lessons = [
-    {
-      module: "HTML Foundations",
-      title: "1. Page Structure & Headings",
-      description: "<p>Welcome to the <strong>KuaduCode</strong> interactive lab! Every webpage begins with structured HTML tags.</p><p>Let's build a hero section inside the <code>&lt;body&gt;</code> using a primary heading and a call-to-action button.</p>",
-      hint: "Type <code>&lt;h1&gt;Welcome to KuaduCode&lt;/h1&gt;</code> and <code>&lt;button&gt;Start Coding&lt;/button&gt;</code> inside the body tags.",
-      tasks: [
-        {
-          text: "Create an <code>&lt;h1&gt;</code> element containing <code>Welcome to KuaduCode</code>.",
-          check: (code) => /<h1>\s*Welcome to KuaduCode\s*<\/h1>/i.test(code.html)
-        },
-        {
-          text: "Create a <code>&lt;button&gt;</code> element with the text <code>Start Coding</code>.",
-          check: (code) => /<button[^>]*>\s*Start Coding\s*<\/button>/i.test(code.html)
-        }
-      ],
-      starter: {
-        html: "<body>\n  \n</body>",
-        css: "body {\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n}",
-        js: "console.log('KuaduCode environment initialized.');"
-      }
-    },
-    {
-      module: "CSS Styling",
-      title: "2. Dark Theme & Brand Colors",
-      description: "<p>CSS controls the visual presentation of your HTML. Switch to the <code>style.css</code> tab in the editor.</p><p>Let's give the page KuaduCode's signature dark navy background and bright yellow headline.</p>",
-      hint: "Inside <code>body { }</code> add <code>background-color: #10162f;</code> and inside <code>h1 { }</code> add <code>color: #ffd300;</code>.",
-      tasks: [
-        {
-          text: "Set the <code>body</code> background-color to <code>#10162f</code>.",
-          check: (code) => /body\s*\{[^}]*background-color\s*:\s*#10162f/i.test(code.css)
-        },
-        {
-          text: "Set the <code>h1</code> text color to <code>#ffd300</code>.",
-          check: (code) => /h1\s*\{[^}]*color\s*:\s*#ffd300/i.test(code.css)
-        }
-      ],
-      starter: {
-        html: "<body>\n  <h1>Welcome to KuaduCode</h1>\n  <button>Start Coding</button>\n</body>",
-        css: "body {\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n  color: white;\n}\n\nh1 {\n  \n}",
-        js: "console.log('Ready to style with CSS!');"
-      }
-    },
-    {
-      module: "CSS Layout",
-      title: "3. Styling Interactive Buttons",
-      description: "<p>Buttons should stand out clearly to users. Stay in <code>style.css</code> and style the <code>button</code> selector.</p><p>Give the button a solid yellow background and rounded corners.</p>",
-      hint: "Add <code>background-color: #ffd300;</code> and <code>border-radius: 6px;</code> inside the <code>button</code> rule.",
-      tasks: [
-        {
-          text: "Give <code>button</code> a <code>background-color</code> of <code>#ffd300</code>.",
-          check: (code) => /button\s*\{[^}]*background-color\s*:\s*#ffd300/i.test(code.css)
-        },
-        {
-          text: "Give <code>button</code> a <code>border-radius</code> of <code>6px</code>.",
-          check: (code) => /button\s*\{[^}]*border-radius\s*:\s*6px/i.test(code.css)
-        }
-      ],
-      starter: {
-        html: "<body>\n  <h1>Welcome to KuaduCode</h1>\n  <button>Start Coding</button>\n</body>",
-        css: "body {\n  background-color: #10162f;\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n}\n\nh1 {\n  color: #ffd300;\n}\n\nbutton {\n  padding: 12px 24px;\n  font-weight: bold;\n  border: none;\n  cursor: pointer;\n}",
-        js: "console.log('Styling buttons...');"
-      }
-    },
-    {
-      module: "JavaScript Events",
-      title: "4. Handling Click Events",
-      description: "<p>Now let's make the button respond to user clicks using JavaScript. Open the <code>script.js</code> tab.</p><p>Log a confirmation message to the console when the button is clicked.</p>",
-      hint: "Inside the click event listener function, write <code>console.log('Lesson complete!');</code> and click Run, then click the button in the preview.",
-      tasks: [
-        {
-          text: "Log <code>Lesson complete!</code> using <code>console.log()</code> inside the click handler.",
-          check: (code) => /console\.log\s*\(\s*['"]Lesson complete!['"]\s*\)/.test(code.js)
-        }
-      ],
-      starter: {
-        html: "<body>\n  <h1>Welcome to KuaduCode</h1>\n  <button id='startBtn'>Start Coding</button>\n</body>",
-        css: "body {\n  background-color: #10162f;\n  font-family: sans-serif;\n  text-align: center;\n  padding-top: 60px;\n}\n\nh1 {\n  color: #ffd300;\n}\n\nbutton {\n  background-color: #ffd300;\n  border-radius: 6px;\n  padding: 12px 24px;\n  font-weight: bold;\n  border: none;\n  cursor: pointer;\n}",
-        js: "const btn = document.getElementById('startBtn');\n\nbtn.addEventListener('click', () => {\n  \n});"
-      }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuaduCode Lab — Interactive Engineering Environment</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #0f1624;
+      --bg-elevated: #162033;
+      --bg-input: #070a12;
+      --border: #1e293b;
+      --border-focus: #38bdf8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-dim: rgba(56, 189, 248, 0.12);
+      --success: #10b981;
+      --success-dim: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
     }
-  ];
 
-  let currentLesson = 0;
-  let activeLang = "html";
-  let userCode = {};
-  let completedLessons = new Set();
-
-  const lessonContainer = document.getElementById("lessonContainer");
-  const codeEditor = document.getElementById("codeEditor");
-  const lineNumbers = document.getElementById("lineNumbers");
-  const preview = document.getElementById("preview");
-  const consoleOutput = document.getElementById("consoleOutput");
-  const statusMsg = document.getElementById("statusMsg");
-  const nextBtn = document.getElementById("nextBtn");
-  const prevBtn = document.getElementById("prevBtn");
-  const progressText = document.getElementById("progressText");
-  const syllabusDrawer = document.getElementById("syllabusDrawer");
-  const syllabusList = document.getElementById("syllabusList");
-
-  function renderSyllabus() {
-    syllabusList.innerHTML = "";
-    lessons.forEach((lesson, idx) => {
-      const li = document.createElement("li");
-      li.className = "syllabus-item" + (idx === currentLesson ? " active" : "");
-      const doneBadge = completedLessons.has(idx) ? '<span style="color:var(--success)">&#10003;</span>' : "";
-      li.innerHTML = `<span>${lesson.title}</span>${doneBadge}`;
-      li.addEventListener("click", () => {
-        syllabusDrawer.classList.remove("open");
-        loadLesson(idx);
-      });
-      syllabusList.appendChild(li);
-    });
-  }
-
-  function loadLesson(index) {
-    currentLesson = index;
-    const lesson = lessons[index];
-    userCode = { ...lesson.starter };
-    progressText.textContent = `${index + 1} / ${lessons.length}`;
-
-    nextBtn.disabled = !completedLessons.has(index);
-    nextBtn.classList.toggle("unlocked", completedLessons.has(index));
-    prevBtn.style.visibility = index === 0 ? "hidden" : "visible";
-    statusMsg.textContent = "Complete the tasks and click Run.";
-    statusMsg.style.color = "var(--text-muted)";
-
-    renderSyllabus();
-    renderInstructions();
-    switchTab("html");
-    runCode(false);
-  }
-
-  function renderInstructions(results = []) {
-    const lesson = lessons[currentLesson];
-    let tasksHtml = '<div class="task-box"><div class="task-header">Instructions</div>';
-    lesson.tasks.forEach((task, i) => {
-      const passed = results[i] === true || completedLessons.has(currentLesson);
-      tasksHtml += `
-        <div class="task-item">
-          <div class="checkbox ${passed ? "done" : ""}">${passed ? "✓" : ""}</div>
-          <div>${task.text}</div>
-        </div>
-      `;
-    });
-    tasksHtml += "</div>";
-
-    lessonContainer.innerHTML = `
-      <div class="course-crumb">${lesson.module}</div>
-      <h2>${lesson.title}</h2>
-      ${lesson.description}
-      ${tasksHtml}
-      <div class="hint-section">
-        <button class="hint-btn" id="toggleHintBtn">Need a hint?</button>
-        <div class="hint-content" id="hintBox">${lesson.hint}</div>
-      </div>
-    `;
-
-    document.getElementById("toggleHintBtn").addEventListener("click", () => {
-      document.getElementById("hintBox").classList.toggle("visible");
-    });
-  }
-
-  function switchTab(lang) {
-    userCode[activeLang] = codeEditor.value;
-    activeLang = lang;
-
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.classList.toggle("active", tab.dataset.lang === lang);
-    });
-
-    codeEditor.value = userCode[lang];
-    updateLineNumbers();
-  }
-
-  function updateLineNumbers() {
-    const lines = codeEditor.value.split("\n").length;
-    lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join("<br>");
-  }
-
-  function appendConsole(msg, type = "normal") {
-    const div = document.createElement("div");
-    div.className = "log-line" + (type === "error" ? " log-error" : type === "success" ? " log-success" : "");
-    div.textContent = "> " + msg;
-    consoleOutput.appendChild(div);
-    consoleOutput.scrollTop = consoleOutput.scrollHeight;
-  }
-
-  function runCode(validate = true) {
-    userCode[activeLang] = codeEditor.value;
-    consoleOutput.innerHTML = "";
-
-    const consoleBridge = `
-      <script>
-        const origLog = console.log;
-        console.log = function(...args) {
-          window.parent.postMessage({ type: 'log', data: args.join(' ') }, '*');
-          origLog.apply(console, args);
-        };
-        window.onerror = function(msg) {
-          window.parent.postMessage({ type: 'error', data: msg }, '*');
-        };
-      <\/script>
-    `;
-
-    const fullDoc = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <style>${userCode.css}</style>
-        ${consoleBridge}
-      </head>
-      ${userCode.html}
-      <script>${userCode.js}<\/script>
-      </html>
-    `;
-
-    preview.srcdoc = fullDoc;
-
-    if (validate) {
-      const lesson = lessons[currentLesson];
-      const results = lesson.tasks.map(task => task.check(userCode));
-      renderInstructions(results);
-
-      if (results.every(Boolean)) {
-        completedLessons.add(currentLesson);
-        renderSyllabus();
-        statusMsg.textContent = "Awesome! All checks passed.";
-        statusMsg.style.color = "var(--success)";
-        nextBtn.disabled = false;
-        nextBtn.classList.add("unlocked");
-        appendConsole("KuaduCode Validator: All checks passed!", "success");
-      } else {
-        statusMsg.textContent = "Some tasks are incomplete. Check the instructions.";
-        statusMsg.style.color = "var(--error)";
-      }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-  }
 
-  window.addEventListener("message", (event) => {
-    if (event.data && event.data.type === "log") {
-      appendConsole(event.data.data);
-    } else if (event.data && event.data.type === "error") {
-      appendConsole(event.data.data, "error");
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
     }
-  });
 
-  document.getElementById("syllabusBtn").addEventListener("click", () => {
-    syllabusDrawer.classList.toggle("open");
-  });
-
-  document.querySelectorAll(".tab").forEach(tab => {
-    tab.addEventListener("click", () => switchTab(tab.dataset.lang));
-  });
-
-  codeEditor.addEventListener("input", updateLineNumbers);
-  codeEditor.addEventListener("scroll", () => {
-    lineNumbers.scrollTop = codeEditor.scrollTop;
-  });
-
-  codeEditor.addEventListener("keydown", (e) => {
-    if (e.key === "Tab") {
-      e.preventDefault();
-      const start = codeEditor.selectionStart;
-      const end = codeEditor.selectionEnd;
-      codeEditor.value = codeEditor.value.substring(0, start) + "  " + codeEditor.value.substring(end);
-      codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
-      updateLineNumbers();
+    header {
+      height: 54px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      flex-shrink: 0;
+      z-index: 20;
     }
-  });
 
-  document.getElementById("runBtn").addEventListener("click", () => runCode(true));
-  document.getElementById("resetBtn").addEventListener("click", () => loadLesson(currentLesson));
-  document.getElementById("clearConsole").addEventListener("click", () => consoleOutput.innerHTML = "");
-
-  nextBtn.addEventListener("click", () => {
-    if (currentLesson < lessons.length - 1) {
-      loadLesson(currentLesson + 1);
-    } else {
-      statusMsg.textContent = "Congratulations! You completed the KuaduCode course!";
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-  });
 
-  prevBtn.addEventListener("click", () => {
-    if (currentLesson > 0) {
-      loadLesson(currentLesson - 1);
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: #090d16;
     }
-  });
 
-  loadLesson(0);
-</script>
-</body>
-</html>
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .syllabus-trigger {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.15s ease;
+    }
+
+    .syllabus-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .xp-pill {
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      width: 110px;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.3s ease;
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--bg-panel);
+    }
+
+    .pane:last-child {
+      border-right: none;
+    }
+
+    .pane-header {
+      height: 40px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .lesson-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 20px;
+      user-select: text;
+      line-height: 1.65;
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .lesson-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    .lesson-body p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .lesson-body code {
+      font-family: var(--font-mono);
+      background: var(--bg-input);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    .lesson-body pre {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .tasks-box {
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .tasks-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: 0.2s ease;
+    }
+
+    .task-item.passed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--success-dim);
+    }
+
+    .task-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid var(--text-dim);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: transparent;
+    }
+
+    .task-item.passed .task-check {
+      background: var(--success);
+      border-color: var(--success);
+      color: #062419;
+    }
+
+    .task-text {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .hint-btn {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      width: 100%;
+      padding: 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: 0.15s;
+    }
+
+    .hint-btn:hover {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .hint-content {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 6px;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .hint-content.visible {
+      display: block;
+    }
+
+    .file-tabs {
+      display: flex;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .file-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-tab.active {
+      color: var(--text-main);
+      background: var(--bg-input);
+      border-bottom-color: var(--accent);
+    }
+
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      background: var(--bg-input);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      width: 46px;
+      background: #0a0f1a;
+      border-right: 1px solid var(--border);
+      padding: 16px 8px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-dim);
+      overflow: hidden;
+    }
+
+    textarea#codeEditor {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 16px;
+      resize: none;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      user-select: text;
+    }
+
+    .editor-actions {
+      height: 50px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      transition: 0.15s;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06121e;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #041f15;
+    }
+
+    .output-split {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .preview-box {
+      flex: 1.2;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-bar {
+      height: 32px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+Here is a complete, single-file interactive coding lab (lab.html) designed for KuaduCode. It features a 3-pane workspace (Curriculum & Tasks, Multi-File Code Editor, and Live Browser/Console Output), automated test assertions, persistent progress tracking, and zero external dependencies.
+Save the code below as lab.html and upload it directly to your kuaducode.com repository.
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuaduCode Lab — Interactive Engineering Environment</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #0f1624;
+      --bg-elevated: #162033;
+      --bg-input: #070a12;
+      --border: #1e293b;
+      --border-focus: #38bdf8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-dim: rgba(56, 189, 248, 0.12);
+      --success: #10b981;
+      --success-dim: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    header {
+      height: 54px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: #090d16;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .syllabus-trigger {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.15s ease;
+    }
+
+    .syllabus-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .xp-pill {
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      width: 110px;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.3s ease;
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--bg-panel);
+    }
+
+    .pane:last-child {
+      border-right: none;
+    }
+
+    .pane-header {
+      height: 40px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .lesson-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 20px;
+      user-select: text;
+      line-height: 1.65;
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .lesson-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    .lesson-body p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .lesson-body code {
+      font-family: var(--font-mono);
+      background: var(--bg-input);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    .lesson-body pre {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .tasks-box {
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .tasks-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: 0.2s ease;
+    }
+
+    .task-item.passed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--success-dim);
+    }
+
+    .task-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid var(--text-dim);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: transparent;
+    }
+
+    .task-item.passed .task-check {
+      background: var(--success);
+      border-color: var(--success);
+      color: #062419;
+    }
+
+    .task-text {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .hint-btn {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      width: 100%;
+      padding: 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: 0.15s;
+    }
+
+    .hint-btn:hover {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .hint-content {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 6px;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .hint-content.visible {
+      display: block;
+    }
+
+    .file-tabs {
+      display: flex;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .file-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-tab.active {
+      color: var(--text-main);
+      background: var(--bg-input);
+      border-bottom-color: var(--accent);
+    }
+
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      background: var(--bg-input);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .line-numbers {
+      width: 46px;
+      background: #0a0f1a;
+      border-right: 1px solid var(--border);
+      padding: 16px 8px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-dim);
+      overflow: hidden;
+    }
+
+    textarea#codeEditor {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 16px;
+      resize: none;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      user-select: text;
+    }
+
+    .editor-actions {
+      height: 50px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      transition: 0.15s;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06121e;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #041f15;
+    }
+
+    .output-split {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .preview-box {
+      flex: 1.2;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-bar {
+      height: 32px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+Use code with caution.
+display: flex;
+align-items: center;
+padding: 0 12px;
+gap: 8px;
+}
+.dots {
+display: flex;
+gap: 5px;
+}
+.dots span {
+width: 9px;
+height: 9px;
+border-radius: 50%;
+background: #cbd5e1;
+}
+.url-pill {
+background: #ffffff;
+border: 1px solid #cbd5e1;
+border-radius: 4px;
+padding: 2px 10px;
+font-size: 11px;
+font-family: var(--font-mono);
+color: #475569;
+flex: 1;
+}
+iframe#previewFrame {
+flex: 1;
+border: none;
+width: 100%;
+background: #ffffff;
+}
+.console-box {
+flex: 0.8;
+background: #070a12;
+border-top: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.console-logs {
+flex: 1;
+padding: 10px 14px;
+font-family: var(--font-mono);
+font-size: 12.5px;
+overflow-y: auto;
+user-select: text;
+}
+.log-entry {
+padding: 4px 0;
+border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+display: flex;
+gap: 8px;
+}
+.log-info { color: #cbd5e1; }
+.log-warn { color: var(--warning); }
+.log-error { color: var(--danger); }
+.log-pass { color: var(--success); font-weight: 600; }
+footer.lab-footer {
+height: 46px;
+background: var(--bg-panel);
+border-top: 1px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 18px;
+font-size: 12.5px;
+color: var(--text-muted);
+flex-shrink: 0;
+}
+.drawer-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(2, 6, 23, 0.72);
+display: none;
+z-index: 40;
+}
+.drawer-backdrop.open {
+display: block;
+}
+.syllabus-drawer {
+position: fixed;
+top: 0;
+left: 0;
+bottom: 0;
+width: 340px;
+background: var(--bg-panel);
+border-right: 1px solid var(--border);
+z-index: 50;
+transform: translateX(-100%);
+transition: transform 0.22s ease;
+display: flex;
+flex-direction: column;
+}
+.syllabus-drawer.open {
+transform: translateX(0);
+}
+.syllabus-list {
+flex: 1;
+overflow-y: auto;
+padding: 14px;
+}
+.syllabus-item {
+padding: 12px;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: var(--bg-input);
+margin-bottom: 10px;
+cursor: pointer;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.syllabus-item.active {
+border-color: var(--accent);
+background: var(--accent-dim);
+}
+.syllabus-item h4 {
+font-size: 13.5px;
+color: var(--text-main);
+margin-bottom: 3px;
+}
+.syllabus-item p {
+font-size: 11.5px;
+color: var(--text-muted);
+}
+.badge-done {
+color: var(--success);
+font-weight: 700;
+font-size: 12px;
+}
+@media (max-width: 1024px) {
+.workspace {
+grid-template-columns: 1fr;
+grid-template-rows: 1fr 1fr 1fr;
+}
+.pane {
+border-right: none;
+border-bottom: 1px solid var(--border);
+}
+}
+
+
+KC
+KuaduCode Lab
+
+☰ Curriculum (1/5)
+
+Course Progress
+
+
+
+
+0 XP
+
+Instructions & Specs
++100 XP
+
+
+Module 01
+Loading...
+Verification Checklist
+0 / 0 Passed
+
+
+Need a Hint?
+
+
+index.html
+style.css
+app.js
+
+Ctrl + Enter to Run
+1
+
+Reset File
+Load Solution
+
+▶ Run & Verify
+Live Sandbox & Console
+Clear
+kuaducode.com
+
+
+Terminal Output
+
+
+
+
+KuaduCode Engineering Environment • Local Auto-Save Active
+
+← Previous
+Next Lab →
+
+KuaduCode Curriculum
+×
+
+
+const LESSONS = [
+{
+id: "kc-01",
+module: "Module 01 • DOM Architecture",
+title: "Interactive Status Badge",
+xp: 100,
+body: `
+Welcome to the KuaduCode Lab. In this workspace, you edit HTML, CSS, and JavaScript across the center tabs and validate your work in real time.
+Your first task is to build an interactive server status indicator that toggles between Offline and Online when clicked.
+const btn = document.getElementById('statusBtn');\nbtn.addEventListener('click', () => { ... });
+, hint: "Select #statusBtn in app.js, attach a click listener, update its textContent to 'System Online', and add the 'online' class.", starter: { html: \n  KuaduCode Core Node\n  System Offline\n, css: body {\n  font-family: system-ui, sans-serif;\n  display: grid;\n  place-items: center;\n  height: 100vh;\n  margin: 0;\n  background: #f8fafc;\n}\n.card {\n  background: white;\n  padding: 24px;\n  border-radius: 12px;\n  box-shadow: 0 4px 20px rgba(0,0,0,0.08);\n  text-align: center;\n}\nbutton {\n  padding: 10px 18px;\n  border: none;\n  border-radius: 6px;\n  background: #ef4444;\n  color: white;\n  font-weight: 600;\n  cursor: pointer;\n}\nbutton.online {\n  background: #10b981;\n}, js: const btn = document.getElementById('statusBtn');\n\n// Add a click event listener to switch text to "System Online" and add the "online" class\n}, solution: { html:\n  KuaduCode Core Node\n  System Offline\n, css: body {\n  font-family: system-ui, sans-serif;\n  display: grid;\n  place-items: center;\n  height: 100vh;\n  margin: 0;\n  background: #f8fafc;\n}\n.card {\n  background: white;\n  padding: 24px;\n  border-radius: 12px;\n  box-shadow: 0 4px 20px rgba(0,0,0,0.08);\n  text-align: center;\n}\nbutton {\n  padding: 10px 18px;\n  border: none;\n  border-radius: 6px;\n  background: #ef4444;\n  color: white;\n  font-weight: 600;\n  cursor: pointer;\n}\nbutton.online {\n  background: #10b981;\n}, js: const btn = document.getElementById('statusBtn');\n\nbtn.addEventListener('click', () => {\n  btn.textContent = 'System Online';\n  btn.classList.add('online');\n  console.log('Node activated');\n});}, tasks: [ { label: "Element #statusBtn exists in index.html", test: (doc) => !!doc.getElementById("statusBtn") }, { label: "Clicking #statusBtn changes text to 'System Online'", test: (doc) => { const b = doc.getElementById("statusBtn"); if (!b) return false; b.click(); return b.textContent.trim() === "System Online"; } }, { label: "Clicking #statusBtn applies the 'online' CSS class", test: (doc) => { const b = doc.getElementById("statusBtn"); return b ? b.classList.contains("online") : false; } } ] }, { id: "kc-02", module: "Module 02 • Array Pipelines", title: "Algorithmic Data Filtering", xp: 150, body:
+Production applications frequently transform raw API payloads into clean UI lists.
+Implement a function getActiveEngineers(users) in app.js that filters an array of user objects where active === true and returns an array of their uppercase names.
+getActiveEngineers([{ name: 'Ada', active: true }])\n// -> ['ADA']
+, hint: "Chain .filter(u => u.active) with .map(u => u.name.toUpperCase()) and render the result inside #output.", starter: { html: \n  Active Roster\n  \n, css: body { font-family: system-ui, sans-serif; padding: 24px; background: #0f172a; color: #f8fafc; }\nli { padding: 6px 0; color: #38bdf8; font-weight: 600; }, js: const roster = [\n  { name: 'Kwame', active: true },\n  { name: 'Elena', active: false },\n  { name: 'Taro', active: true }\n];\n\nfunction getActiveEngineers(users) {\n  // Return uppercase names of active users\n  return [];\n}\n\nconst active = getActiveEngineers(roster);\nconst list = document.getElementById('output');\nactive.forEach(name => {\n  const li = document.createElement('li');\n  li.textContent = name;\n  list.appendChild(li);\n});}, solution: { html:\n  Active Roster\n  \n, css: body { font-family: system-ui, sans-serif; padding: 24px; background: #0f172a; color: #f8fafc; }\nli { padding: 6px 0; color: #38bdf8; font-weight: 600; }, js: const roster = [\n  { name: 'Kwame', active: true },\n  { name: 'Elena', active: false },\n  { name: 'Taro', active: true }\n];\n\nfunction getActiveEngineers(users) {\n  return users.filter(u => u.active).map(u => u.name.toUpperCase());\n}\n\nconst active = getActiveEngineers(roster);\nconst list = document.getElementById('output');\nactive.forEach(name => {\n  const li = document.createElement('li');\n  li.textContent = name;\n  list.appendChild(li);\n});}, tasks: [ { label: "getActiveEngineers is defined as a global function", test: (doc, win) => typeof win.getActiveEngineers === "function" }, { label: "Returns ['KWAME', 'TARO'] for the sample dataset", test: (doc, win) => { if (typeof win.getActiveEngineers !== "function") return false; const res = win.getActiveEngineers([ { name: "Kwame", active: true }, { name: "Elena", active: false }, { name: "Taro", active: true } ]); return Array.isArray(res) && res.length === 2 && res[0] === "KWAME" && res[1] === "TARO"; } }, { label: "Renders 2 <li> items inside #output", test: (doc) => doc.querySelectorAll("#output li").length === 2 } ] }, { id: "kc-03", module: "Module 03 • Modern Layout", title: "Responsive CSS Grid Cards", xp: 150, body:
+CSS Grid lets you build adaptive dashboards without media-query clutter.
+Update .grid-container in style.css to use display: grid with repeat(auto-fit, minmax(140px, 1fr)) and a 16px gap.
+, hint: "In style.css, add display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; to .grid-container.", starter: { html: \n  API Gateway\n  Auth Service\n  Vector DB\n  Edge Cache\n, css: body {\n  font-family: system-ui, sans-serif;\n  padding: 20px;\n  background: #f1f5f9;\n}\n\n.grid-container {\n  /* Configure CSS Grid here */\n}\n\n.tile {\n  background: #0f172a;\n  color: #38bdf8;\n  padding: 20px;\n  border-radius: 8px;\n  font-weight: 600;\n  text-align: center;\n}, js: console.log('Grid layout initialized');}, solution: { html:\n  API Gateway\n  Auth Service\n  Vector DB\n  Edge Cache\n, css: body {\n  font-family: system-ui, sans-serif;\n  padding: 20px;\n  background: #f1f5f9;\n}\n\n.grid-container {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));\n  gap: 16px;\n}\n\n.tile {\n  background: #0f172a;\n  color: #38bdf8;\n  padding: 20px;\n  border-radius: 8px;\n  font-weight: 600;\n  text-align: center;\n}, js: console.log('Grid layout initialized');}, tasks: [ { label: ".grid-container uses display: grid", test: (doc, win) => { const el = doc.querySelector(".grid-container"); return el ? win.getComputedStyle(el).display === "grid" : false; } }, { label: ".grid-container has a 16px gap", test: (doc, win) => { const el = doc.querySelector(".grid-container"); return el ? win.getComputedStyle(el).gap === "16px" : false; } } ] }, { id: "kc-04", module: "Module 04 • State Management", title: "Reactive Counter & Bounds", xp: 200, body:
+State bugs happen when user inputs exceed safe boundaries. Build a counter that increments and decrements cleanly while never dropping below 0.
+Wire up #incBtn and #decBtn to update the numeric display inside #countVal.
+, hint: "Store a let count = 0 variable. On #decBtn click, use Math.max(0, count - 1) before updating #countVal.textContent.", starter: { html: \n  -\n  0\n  +\n, css: body { display: grid; place-items: center; height: 100vh; margin: 0; font-family: system-ui; }\n.counter { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; }\nbutton { width: 40px; height: 40px; font-size: 20px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; }, js: let count = 0;\nconst valEl = document.getElementById('countVal');\nconst incBtn = document.getElementById('incBtn');\nconst decBtn = document.getElementById('decBtn');\n\n// Attach handlers\n}, solution: { html:\n  -\n  0\n  +\n, css: body { display: grid; place-items: center; height: 100vh; margin: 0; font-family: system-ui; }\n.counter { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; }\nbutton { width: 40px; height: 40px; font-size: 20px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; }, js: let count = 0;\nconst valEl = document.getElementById('countVal');\nconst incBtn = document.getElementById('incBtn');\nconst decBtn = document.getElementById('decBtn');\n\nincBtn.addEventListener('click', () => {\n  count++;\n  valEl.textContent = count;\n});\n\ndecBtn.addEventListener('click', () => {\n  count = Math.max(0, count - 1);\n  valEl.textContent = count;\n});}, tasks: [ { label: "Clicking #incBtn twice sets #countVal to '2'", test: (doc) => { const inc = doc.getElementById("incBtn"); const val = doc.getElementById("countVal"); if (!inc || !val) return false; inc.click(); inc.click(); return val.textContent.trim() === "2"; } }, { label: "Clicking #decBtn never drops #countVal below '0'", test: (doc) => { const dec = doc.getElementById("decBtn"); const val = doc.getElementById("countVal"); if (!dec || !val) return false; dec.click(); dec.click(); dec.click(); dec.click(); return val.textContent.trim() === "0"; } } ] }, { id: "kc-05", module: "Module 05 • Input Validation", title: "Real-Time Password Strength Engine", xp: 250, body:
+Security workflows require immediate client-side validation feedback.
+Listen to the input event on #pwdInput. When the password is at least 8 characters long and contains a number, update #strengthBadge to read Strong.
+, hint: "Use /\\d/.test(val) && val.length >= 8 inside an 'input' event listener on #pwdInput.", starter: { html: \n  Create API Secret\n  \n  Weak\n, css: body { font-family: system-ui; padding: 30px; background: #f8fafc; }\n.box { max-width: 320px; display: flex; flex-direction: column; gap: 10px; }\ninput { padding: 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 14px; }\n#strengthBadge { font-weight: 700; color: #ef4444; }, js: const input = document.getElementById('pwdInput');\nconst badge = document.getElementById('strengthBadge');\n\n// Validate length >= 8 and contains at least one digit\n}, solution: { html:\n  Create API Secret\n  \n  Weak\n, css: body { font-family: system-ui; padding: 30px; background: #f8fafc; }\n.box { max-width: 320px; display: flex; flex-direction: column; gap: 10px; }\ninput { padding: 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 14px; }\n#strengthBadge { font-weight: 700; color: #ef4444; }, js: const input = document.getElementById('pwdInput');\nconst badge = document.getElementById('strengthBadge');\n\ninput.addEventListener('input', () => {\n  const val = input.value;\n  const isStrong = val.length >= 8 && /\d/.test(val);\n  badge.textContent = isStrong ? 'Strong' : 'Weak';\n  badge.style.color = isStrong ? '#10b981' : '#ef4444';\n});`
+},
+tasks: [
+{
+label: "Short password ('abc1') keeps #strengthBadge as 'Weak'",
+test: (doc, win) => {
+const inp = doc.getElementById("pwdInput");
+const badge = doc.getElementById("strengthBadge");
+if (!inp || !badge) return false;
+inp.value = "abc1";
+inp.dispatchEvent(new win.Event("input"));
+return badge.textContent.trim() === "Weak";
+}
+},
+{
+label: "Valid password ('kuaducode9') updates #strengthBadge to 'Strong'",
+test: (doc, win) => {
+const inp = doc.getElementById("pwdInput");
+const badge = doc.getElementById("strengthBadge");
+if (!inp || !badge) return false;
+inp.value = "kuaducode9";
+inp.dispatchEvent(new win.Event("input"));
+return badge.textContent.trim() === "Strong";
+}
+}
+]
+}
+];
+const STORAGE_KEY = "kuaducode_lab_state_v1";
+let state = {
+currentIndex: 0,
+activeFile: "html",
+completed: {},
+codeStore: {}
+};
+function loadState() {
+try {
+const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+if (saved) {
+state = { ...state, ...saved };
+}
+} catch (e) {}
+}
+function saveState() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function getLessonCode(lesson) {
+if (!state.codeStore[lesson.id]) {
+state.codeStore[lesson.id] = { ...lesson.starter };
+}
+return state.codeStore[lesson.id];
+}
+const els = {
+moduleTag: document.getElementById("moduleTag"),
+lessonTitle: document.getElementById("lessonTitle"),
+lessonBody: document.getElementById("lessonBody"),
+lessonXpTag: document.getElementById("lessonXpTag"),
+taskList: document.getElementById("taskList"),
+taskStatusText: document.getElementById("taskStatusText"),
+hintBox: document.getElementById("hintBox"),
+toggleHintBtn: document.getElementById("toggleHintBtn"),
+codeEditor: document.getElementById("codeEditor"),
+lineNumbers: document.getElementById("lineNumbers"),
+previewFrame: document.getElementById("previewFrame"),
+consoleLogs: document.getElementById("consoleLogs"),
+xpDisplay: document.getElementById("xpDisplay"),
+progressFill: document.getElementById("progressFill"),
+lessonCounter: document.getElementById("lessonCounter"),
+prevLessonBtn: document.getElementById("prevLessonBtn"),
+nextLessonBtn: document.getElementById("nextLessonBtn"),
+syllabusDrawer: document.getElementById("syllabusDrawer"),
+drawerBackdrop: document.getElementById("drawerBackdrop"),
+syllabusList: document.getElementById("syllabusList")
+};
+function logConsole(msg, type = "info") {
+const row = document.createElement("div");
+row.className = log-entry log-${type};
+const prefix = type === "error" ? "✖" : type === "warn" ? "▲" : type === "pass" ? "✔" : "›";
+row.innerHTML = <span>${prefix}</span><span>${escapeHtml(String(msg))}</span>;
+els.consoleLogs.appendChild(row);
+els.consoleLogs.scrollTop = els.consoleLogs.scrollHeight;
+}
+function escapeHtml(str) {
+return str.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
+}
+function updateLineNumbers() {
+const lines = els.codeEditor.value.split("\n").length;
+els.lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join("
+");
+}
+function updateHeaderStats() {
+let totalXp = 0;
+let doneCount = 0;
+LESSONS.forEach((l) => {
+if (state.completed[l.id]) {
+totalXp += l.xp;
+doneCount++;
+}
+});
+els.xpDisplay.textContent = ${totalXp} XP;
+const pct = Math.round((doneCount / LESSONS.length) * 100);
+els.progressFill.style.width = ${pct}%;
+els.lessonCounter.textContent = ${state.currentIndex + 1}/${LESSONS.length};
+}
+function renderSyllabus() {
+els.syllabusList.innerHTML = "";
+LESSONS.forEach((l, idx) => {
+const item = document.createElement("div");
+item.className = syllabus-item ${idx === state.currentIndex ? "active" : ""};
+item.innerHTML = `
+
+${idx + 1}. ${l.title}
+\({l.module} &bull; \){l.xp} XP
+${state.completed[l.id] ? "✔ DONE" : ""}
+`;
+item.onclick = () => {
+state.currentIndex = idx;
+saveState();
+renderLesson();
+toggleDrawer(false);
+};
+els.syllabusList.appendChild(item);
+});
+}
+function renderLesson() {
+const lesson = LESSONS[state.currentIndex];
+const code = getLessonCode(lesson);
+els.moduleTag.textContent = lesson.module;
+els.lessonTitle.textContent = lesson.title;
+els.lessonBody.innerHTML = lesson.body;
+els.lessonXpTag.textContent = +${lesson.xp} XP;
+els.hintBox.textContent = lesson.hint;
+els.hintBox.classList.remove("visible");
+els.codeEditor.value = code[state.activeFile] || "";
+updateLineNumbers();
+els.prevLessonBtn.disabled = state.currentIndex === 0;
+els.nextLessonBtn.disabled = !state.completed[lesson.id] || state.currentIndex === LESSONS.length - 1;
+renderTasks(lesson.tasks.map(() => false));
+updateHeaderStats();
+renderSyllabus();
+executeSandbox(false);
+}
+function renderTasks(results) {
+const lesson = LESSONS[state.currentIndex];
+els.taskList.innerHTML = "";
+let passedCount = 0;
+lesson.tasks.forEach((t, idx) => {
+const passed = Boolean(results[idx]);
+if (passed) passedCount++;
+const div = document.createElement("div");
+div.className = task-item ${passed ? "passed" : ""};
+div.innerHTML = <div class="task-check">${passed ? "✓" : ""}</div> <div class="task-text">${t.label}</div>;
+els.taskList.appendChild(div);
+});
+els.taskStatusText.textContent = ${passedCount} / ${lesson.tasks.length} Passed;
+}
+function executeSandbox(runAssertions = true) {
+const lesson = LESSONS[state.currentIndex];
+const code = getLessonCode(lesson);
+els.consoleLogs.innerHTML = "";
+const srcDoc = <!DOCTYPE html> <html> <head> <style>${code.css}</style> </head> <body> ${code.html} <script> (function() { const send = (type, args) => { window.parent.postMessage({ source: 'kc-sandbox', type, message: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }, '*'); }; console.log = (...a) => send('info', a); console.warn = (...a) => send('warn', a); console.error = (...a) => send('error', a); window.onerror = (msg, url, line) => send('error', [msg + ' (Line ' + line + ')']); })(); <\/script> <script> ${code.js} <\/script> </body> </html>;
+els.previewFrame.onload = () => {
+if (!runAssertions) return;
+try {
+const doc = els.previewFrame.contentDocument;
+const win = els.previewFrame.contentWindow;
+const results = lesson.tasks.map((t) => {
+try {
+return Boolean(t.test(doc, win));
+} catch (err) {
+logConsole(Test error: ${err.message}, "error");
+return false;
+}
+});
+renderTasks(results);
+if (results.every(Boolean)) {
+state.completed[lesson.id] = true;
+saveState();
+updateHeaderStats();
+renderSyllabus();
+logConsole(All verification checks passed! (+${lesson.xp} XP), "pass");
+if (state.currentIndex < LESSONS.length - 1) {
+els.nextLessonBtn.disabled = false;
+}
+} else {
+logConsole("Verification incomplete. Check failing specs on the left.", "warn");
+}
+} catch (e) {
+logConsole(Sandbox evaluation error: ${e.message}, "error");
+}
+};
+els.previewFrame.srcdoc = srcDoc;
+}
+window.addEventListener("message", (event) => {
+if (event.data && event.data.source === "kc-sandbox") {
+logConsole(event.data.message, event.data.type);
+}
+});
+document.querySelectorAll(".file-tab").forEach((tab) => {
+tab.addEventListener("click", () => {
+document.querySelectorAll(".file-tab").forEach((t) => t.classList.remove("active"));
+tab.classList.add("active");
+state.activeFile = tab.dataset.file;
+const lesson = LESSONS[state.currentIndex];
+els.codeEditor.value = getLessonCode(lesson)[state.activeFile] || "";
+updateLineNumbers();
+});
+});
+els.codeEditor.addEventListener("input", () => {
+const lesson = LESSONS[state.currentIndex];
+const code = getLessonCode(lesson);
+code[state.activeFile] = els.codeEditor.value;
+saveState();
+updateLineNumbers();
+});
+els.codeEditor.addEventListener("scroll", () => {
+els.lineNumbers.scrollTop = els.codeEditor.scrollTop;
+});
+els.codeEditor.addEventListener("keydown", (e) => {
+if (e.key === "Tab") {
+e.preventDefault();
+const start = els.codeEditor.selectionStart;
+const end = els.codeEditor.selectionEnd;
+els.codeEditor.value = els.codeEditor.value.substring(0, start) + "  " + els.codeEditor.value.substring(end);
+els.codeEditor.selectionStart = els.codeEditor.selectionEnd = start + 2;
+els.codeEditor.dispatchEvent(new Event("input"));
+}
+if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+e.preventDefault();
+executeSandbox(true);
+}
+});
+document.getElementById("runTestsBtn").addEventListener("click", () => executeSandbox(true));
+document.getElementById("resetCodeBtn").addEventListener("click", () => {
+const lesson = LESSONS[state.currentIndex];
+state.codeStore[lesson.id] = { ...lesson.starter };
+saveState();
+els.codeEditor.value = state.codeStore[lesson.id][state.activeFile];
+updateLineNumbers();
+executeSandbox(false);
+logConsole("Workspace reset to starter template.", "warn");
+});
+document.getElementById("solutionBtn").addEventListener("click", () => {
+const lesson = LESSONS[state.currentIndex];
+state.codeStore[lesson.id] = { ...lesson.solution };
+saveState();
+els.codeEditor.value = state.codeStore[lesson.id][state.activeFile];
+updateLineNumbers();
+executeSandbox(true);
+});
+document.getElementById("clearConsoleBtn").addEventListener("click", () => {
+els.consoleLogs.innerHTML = "";
+});
+els.toggleHintBtn.addEventListener("click", () => {
+els.hintBox.classList.toggle("visible");
+});
+els.prevLessonBtn.addEventListener("click", () => {
+if (state.currentIndex > 0) {
+state.currentIndex--;
+saveState();
+renderLesson();
+}
+});
+els.nextLessonBtn.addEventListener("click", () => {
+if (state.currentIndex < LESSONS.length - 1) {
+state.currentIndex++;
+saveState();
+renderLesson();
+}
+});
+function toggleDrawer(open) {
+els.syllabusDrawer.classList.toggle("open", open);
+els.drawerBackdrop.classList.toggle("open", open);
+}
+document.getElementById("openSyllabusBtn").addEventListener("click", () => toggleDrawer(true));
+document.getElementById("closeSyllabusBtn").addEventListener("click", () => toggleDrawer(false));
+els.drawerBackdrop.addEventListener("click", () => toggleDrawer(false));
+loadState();
+renderLesson();
+
+
+
+### Key Features Included
+* **3-Pane Engineering Layout:** Displays lesson specifications and verification checklists on the left, a multi-tab editor (`index.html`, `style.css`, `app.js`) with line numbers and `Tab` indentation in the center, and an isolated sandbox browser + console interceptor on the right.
+* **Automated Assertion Engine:** Evaluates live DOM mutations, computed CSS styles, and JavaScript return values when clicking **Run & Verify** (or pressing `Ctrl + Enter`).
+* **Persistent State:** Automatically saves user code, completed labs, and earned XP to `localStorage` under `kuaducode_lab_state_v1`.
+* **Extensible Curriculum Array:** Add new lessons simply by appending objects to the `LESSONS` array in the script block.
+
+<FollowUp>
+If you'd like to expand this lab further, let me know:
+* Specific **programming tracks or topics** (Python via Pyodide, SQL, React, or Data Structures)
+* Extra **workspace features** (syntax highlighting, downloadable project ZIPs, or certificate generation)
+</FollowUp>
