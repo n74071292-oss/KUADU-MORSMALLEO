@@ -30,51 +30,7 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-   <audio id="bg-audio" autoplay loop preload="auto">
-    <source src="background.mp3" type="audio/mpeg">
-  </audio>
-  <script>
-  const audio = document.getElementById('bg-audio');
-  audio.volume = 0.3;
-
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const ctx = AudioCtx ? new AudioCtx() : null;
-
-  function forcePlay() {
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-
-    audio.muted = false;
-    const playPromise = audio.play();
-
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        clearInterval(retryTimer);
-        ['pointerdown', 'click', 'touchstart', 'keydown', 'scroll', 'mousemove'].forEach(evt =>
-          window.removeEventListener(evt, forcePlay)
-        );
-      }).catch(() => {});
-    }
-  }
-
-  // 1. Try immediately on load
-  forcePlay();
-
-  // 2. Keep retrying every 500ms in case the browser unlocks permission late
-  const retryTimer = setInterval(() => {
-    if (!audio.paused) {
-      clearInterval(retryTimer);
-    } else {
-      forcePlay();
-    }
-  }, 500);
-
-  // 3. Trigger on every possible user gesture
-  ['pointerdown', 'click', 'touchstart', 'keydown', 'scroll', 'mousemove'].forEach(evt =>
-    window.addEventListener(evt, forcePlay, { passive: true })
-  );
-</script>
+   
 
   <header class="topbar">
     <a class="brand" href="#" aria-label="KuaduCode home">
