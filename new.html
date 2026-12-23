@@ -263,6 +263,98 @@
     padding: 26px;
     box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
   }
+    /* Full-screen background layer behind body content */
+.sky-birds {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none; /* Lets users click buttons/links through the birds */
+  z-index: -1;
+}
+
+/* Individual bird container */
+.bird {
+  position: absolute;
+  left: -10%;
+  width: 36px;
+  height: 20px;
+  opacity: 0.55;
+  animation: flyAcross 18s linear infinite;
+}
+
+/* Wing flapping animation */
+.bird svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #64748b; /* Subtle slate color for light or dark themes */
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: flapWings 0.6s ease-in-out infinite alternate;
+}
+
+/* Staggered positions, speeds, and sizes for a natural flock */
+.bird-1 {
+  top: 14%;
+  transform: scale(1);
+  animation-duration: 18s;
+  animation-delay: 0s;
+}
+
+.bird-2 {
+  top: 22%;
+  transform: scale(0.75);
+  animation-duration: 23s;
+  animation-delay: 4s;
+}
+
+.bird-3 {
+  top: 10%;
+  transform: scale(0.6);
+  animation-duration: 27s;
+  animation-delay: 9s;
+}
+
+.bird-4 {
+  top: 30%;
+  transform: scale(0.85);
+  animation-duration: 20s;
+  animation-delay: 13s;
+}
+
+/* Horizontal glide with gentle vertical bobbing */
+@keyframes flyAcross {
+  0% {
+    left: -10%;
+    margin-top: 0px;
+  }
+  25% {
+    margin-top: -12px;
+  }
+  50% {
+    margin-top: 8px;
+  }
+  75% {
+    margin-top: -10px;
+  }
+  100% {
+    left: 110%;
+    margin-top: 0px;
+  }
+}
+
+/* Smooth wing beat */
+@keyframes flapWings {
+  0% {
+    transform: scaleY(1) translateY(0);
+  }
+  100% {
+    transform: scaleY(0.35) translateY(4px);
+  }
+}
+
   .modal-header {
     display: flex;
     justify-content: space-between;
@@ -1158,5 +1250,20 @@ function startGame(id, resetRound = false) {
 
 renderCards('all');
 </script>
+    <div class="sky-birds" aria-hidden="true">
+  <div class="bird bird-1">
+    <svg viewBox="0 0 40 20"><path d="M2 14 Q11 2 20 14 Q29 2 38 14" /></svg>
+  </div>
+  <div class="bird bird-2">
+    <svg viewBox="0 0 40 20"><path d="M2 14 Q11 2 20 14 Q29 2 38 14" /></svg>
+  </div>
+  <div class="bird bird-3">
+    <svg viewBox="0 0 40 20"><path d="M2 14 Q11 2 20 14 Q29 2 38 14" /></svg>
+  </div>
+  <div class="bird bird-4">
+    <svg viewBox="0 0 40 20"><path d="M2 14 Q11 2 20 14 Q29 2 38 14" /></svg>
+  </div>
+</div>
+
 </body>
 </html>
