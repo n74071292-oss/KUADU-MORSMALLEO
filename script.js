@@ -977,6 +977,23 @@ async function loadBackgroundAudio(url) {
         console.error(error);
     }
 }
+ const audio = document.getElementById('bg-audio');
+    audio.volume = 0.25;
+
+    function unlockAudio() {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      }
+      ['click', 'touchstart', 'keydown'].forEach(evt =>
+        document.removeEventListener(evt, unlockAudio)
+      );
+    }
+
+    audio.play().catch(() => {
+      ['click', 'touchstart', 'keydown'].forEach(evt =>
+        document.addEventListener(evt, unlockAudio, { once: true })
+      );
+    });
 
 
 
