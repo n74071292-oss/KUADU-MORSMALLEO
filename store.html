@@ -1,8 +1,738 @@
-<script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuaduCode — Books Store</title>
+  <style>
+    :root {
+      --bg-dark: #0b0d17;
+      --bg-card: #131626;
+      --bg-card-hover: #1a1e33;
+      --border: #252a45;
+      --accent: #7c5dfa;
+      --accent-hover: #9277ff;
+      --text-main: #f3f4f8;
+      --text-muted: #98a0be;
+      --success: #2dd4bf;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes floatGlow {
+      0%, 100% {
+        transform: translate(-50%, 0) scale(1);
+        opacity: 0.35;
+      }
+      50% {
+        transform: translate(-50%, 18px) scale(1.08);
+        opacity: 0.55;
+      }
+    }
+
+    .bg-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      width: 680px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(124, 93, 250, 0.38) 0%, rgba(11, 13, 23, 0) 72%);
+      filter: blur(55px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatGlow 7s ease-in-out infinite;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .back-tab {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.48rem 0.9rem;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .back-tab .arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .back-tab:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .back-tab:hover .arrow {
+      transform: translateX(-3px);
+    }
+
+    .brand {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-badge {
+      background: var(--accent);
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 0 18px rgba(124, 93, 250, 0.45);
+      transition: transform 0.25s ease;
+    }
+
+    .brand:hover .logo-badge {
+      transform: rotate(-6deg) scale(1.06);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 4.5rem 2rem 2.75rem;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+      margin: 0 auto 2rem;
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    .search-wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      position: relative;
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 0.88rem 2.6rem 0.88rem 2.6rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 93, 250, 0.2);
+    }
+
+    .search-wrap::before {
+      content: "⌕";
+      position: absolute;
+      left: 0.95rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      pointer-events: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 0.7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .search-clear-btn.visible {
+      display: grid;
+    }
+
+    .search-clear-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .store-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem 2rem 5rem;
+      flex: 1;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+    }
+
+    .section-header span {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      animation: fadeSlideUp 0.35s ease-out;
+    }
+
+    .no-results h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.45rem;
+      color: var(--text-main);
+    }
+
+    .no-results p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .book-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(124, 93, 250, 0.25);
+    }
+
+    .book-cover {
+      height: 145px;
+      padding: 1.25rem;
+      display: flex;
+      align-items: flex-end;
+      background: linear-gradient(135deg, #1f1b4d 0%, #11162c 100%);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .book-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.65s ease;
+    }
+
+    .book-card:hover .book-cover::after {
+      transform: translateX(100%);
+    }
+
+    .book-cover-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.25;
+      position: relative;
+      z-index: 1;
+    }
+
+    .book-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.55rem;
+    }
+
+    .book-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .file-size {
+      color: var(--success);
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .book-desc {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      flex: 1;
+    }
+
+    .book-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.8rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      padding: 0.65rem 1.05rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 6px 18px rgba(124, 93, 250, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.24);
+    }
+
+    .btn-sm {
+      padding: 0.48rem 0.78rem;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-grow {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 14, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      padding: 1.75rem;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-lg {
+      max-width: 920px;
+      height: 88vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .modal-header h2 {
+      font-size: 1.18rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      color: var(--text-main);
+      transform: rotate(90deg);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 0.4rem;
+      min-height: 1.2em;
+    }
+
+    .pdf-viewer {
+      width: 100%;
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #1a1e33;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: rgba(19, 22, 38, 0.55);
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .contact-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .contact-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      background: rgba(124, 93, 250, 0.12);
+      border: 1px solid rgba(124, 93, 250, 0.25);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .contact-link:hover {
+      background: var(--accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 0.9rem 1rem;
+      }
+      .back-tab {
+        padding: 0.4rem 0.65rem;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <a class="back-tab" href="https://kuaducode.com/" title="Back to KuaduCode">
+      <span class="arrow">&larr;</span> Back
+    </a>
+    <div class="brand">
+      <div class="logo-badge">&lt;/&gt;</div>
+      <span>Books <span style="color: var(--accent);">Store</span></span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>KuaduCode <span>Books Store</span></h1>
+    <p>Browse, read, and download free PDF books.</p>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search books by title, author, or filename..." autocomplete="off" />
+      <button type="button" id="searchClearBtn" class="search-clear-btn" title="Clear search" onclick="clearSearch()">&times;</button>
+    </div>
+  </section>
+
+  <main class="store-section">
+    <div class="section-header">
+      <h2>Available Books</h2>
+      <span id="bookCount">0 books</span>
+    </div>
+    <div class="grid" id="booksGrid"></div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="contact-line">
+        <span>Need help or want to reach us? Contact us via phone:</span>
+        <a class="contact-link" href="tel:0502319623">0502319623</a>
+      </div>
+      <div>&copy; 2026 KuaduCode Books Store</div>
+    </div>
+  </footer>
+
+  <!-- Secret Code Modal (used for Upload via Ctrl+Shift+D and Delete) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Owner Verification</h2>
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <form id="authForm" onsubmit="verifySecret(event)">
+        <div class="form-group">
+          <label for="secretInput">Secret Code</label>
+          <input type="password" id="secretInput" placeholder="Enter secret code..." autocomplete="off" required />
+          <div class="error-msg" id="authError"></div>
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width: 100%;">
+          Unlock Upload
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Owner Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Upload PDF Book</h2>
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <form id="uploadForm" onsubmit="handleUpload(event)">
+        <div class="form-group">
+          <label for="bookTitle">Book Title</label>
+          <input type="text" id="bookTitle" placeholder="Enter book title" required />
+        </div>
+        <div class="form-group">
+          <label for="bookAuthor">Author</label>
+          <input type="text" id="bookAuthor" placeholder="Enter author name" required />
+        </div>
+        <div class="form-group">
+          <label for="bookDesc">Description</label>
+          <textarea id="bookDesc" rows="2" placeholder="Short summary of the book" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="pdfFile">PDF File</label>
+          <input type="file" id="pdfFile" accept="application/pdf" required />
+          <div class="error-msg" id="uploadError"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Publish to Books Store
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PDF Reader Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="previewTitle">Book Reader</h2>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button id="previewOpenTabBtn" class="btn btn-secondary btn-sm">Open in New Tab</button>
+          <button id="previewDownloadBtn" class="btn btn-primary btn-sm">Download PDF</button>
+          <button class="close-btn" onclick="closeModals()">&times;</button>
+        </div>
+      </div>
+      <iframe id="pdfViewer" class="pdf-viewer" src="about:blank"></iframe>
+    </div>
+  </div>
+
+  <script>
     const SECRET_CODE = "owuo";
     const DB_NAME = "kuaducode_books_db";
     const DB_VERSION = 1;
     const STORE_NAME = "books";
+    const DELETED_SAMPLES_KEY = "kuaducode_deleted_samples";
 
     let pendingAction = null;
     let bookToDeleteId = null;
@@ -63,6 +793,23 @@
       });
     }
 
+    function getDeletedSampleIds() {
+      try {
+        const list = JSON.parse(localStorage.getItem(DELETED_SAMPLES_KEY));
+        return new Set(Array.isArray(list) ? list : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markSampleDeleted(id) {
+      const ids = getDeletedSampleIds();
+      ids.add(id);
+      try {
+        localStorage.setItem(DELETED_SAMPLES_KEY, JSON.stringify([...ids]));
+      } catch (e) {}
+    }
+
     function dataUrlToBlob(dataUrl) {
       const parts = dataUrl.split(",");
       const mimeMatch = parts[0].match(/:(.*?);/);
@@ -76,6 +823,7 @@
     }
 
     function getBookBlob(book) {
+      if (!book) return null;
       if (book.pdfBlob instanceof Blob) return book.pdfBlob;
       if (book.pdfUrl) return dataUrlToBlob(book.pdfUrl);
       return null;
@@ -142,16 +890,19 @@
     let books = [...sampleBooks];
 
     async function initStore() {
+      const deletedSamples = getDeletedSampleIds();
+      const visibleSamples = sampleBooks.filter((s) => !deletedSamples.has(s.id));
+
       try {
         const saved = await getAllBooksFromDb();
-        if (saved.length > 0) {
-          const savedIds = new Set(saved.map((b) => b.id));
-          const remainingSamples = sampleBooks.filter((s) => !savedIds.has(s.id));
-          books = [...saved, ...remainingSamples].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        }
+        const savedIds = new Set(saved.map((b) => b.id));
+        const remainingSamples = visibleSamples.filter((s) => !savedIds.has(s.id));
+        books = [...saved, ...remainingSamples].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       } catch (err) {
         console.error("IndexedDB load error:", err);
+        books = visibleSamples;
       }
+
       renderBooks();
     }
 
@@ -227,7 +978,7 @@
 
     function downloadPdf(id) {
       const book = books.find((b) => b.id === id);
-      const blob = book ? getBookBlob(book) : null;
+      const blob = getBookBlob(book);
       if (!blob) return;
 
       const proceed = confirm(`Download "${book.title}"?\nFile size: ${formatSizeMB(blob.size)}`);
@@ -245,7 +996,7 @@
 
     function openPreview(id) {
       const book = books.find((b) => b.id === id);
-      const blob = book ? getBookBlob(book) : null;
+      const blob = getBookBlob(book);
       if (!blob) return;
 
       closeModals();
@@ -322,6 +1073,9 @@
         } catch (err) {
           console.error("IndexedDB delete error:", err);
         }
+        if (bookToDeleteId.startsWith("sample-")) {
+          markSampleDeleted(bookToDeleteId);
+        }
         books = books.filter((b) => b.id !== bookToDeleteId);
         renderBooks();
         closeModals();
@@ -369,3 +1123,5 @@
 
     initStore();
   </script>
+</body>
+</html>
