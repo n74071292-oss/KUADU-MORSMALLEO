@@ -44,4 +44,99 @@ document.getElementById('momoForm').addEventListener('submit',event=>{
  }
  document.getElementById('momoMessage').textContent='Demo checkout only: GHS '+document.getElementById('selectedPrice').value+' for '+document.getElementById('selectedPlan').value+' is selected. No payment has been requested and your wallet has not been charged. MTN MoMo API credentials and server-side transaction verification must be configured to enable real payment.';
 });
+  (function () {
+  const PAYSTACK_PUBLIC_KEY = "pk_live_YOUR_ACTUAL_PAYSTACK_LIVE_KEY";
+
+  const form = document.getElementById("kc-momo-form");
+  const payBtn = document.getElementById("kc-pay-btn");
+  const statusBox = document.getElementById("kc-status");
+
+  function showStatus(message, type) {
+    if (!statusBox) return;
+    statusBox.textContent = message;
+    statusBox.className = "kc-status-msg " + (type === "error" ? "kc-status-error" : "kc-status-success");
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    const savedPlan = localStorage.getItem("kuaducode_premium_plan");
+    const savedRef = localStorage.getItem("kuaducode_premium_ref");
+    if (savedPlan && savedRef) {
+      showStatus("Active Membership: " + savedPlan + " (Ref: " + savedRef + ")", "success");
+    }
+  });
+
+  if (!form) return;
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const planSelect = document.getElementById("kc-plan");
+    const amountPesewas = parseInt(planSelect.value, 10);
+    const planName = planSelect.options[planSelect.selectedIndex].dataset.plan;
+    const email = document.getElementById("kc-email").value.trim();
+    const phone = document.getElementById("kc-phone").value.replace(/\s+/g, "");
+
+    if (!/^0\d{9}$/.test(phone)) {
+      showStatus("Please enter a valid 10-digit Ghanaian Mobile Money number (e.g., 0551234567).", "error");
+      return;
+    }
+
+    if (PAYSTACK_PUBLIC_KEY.includes("YOUR_ACTUAL")) {
+      showStatus("Setup required: Replace PAYSTACK_PUBLIC_KEY with your real pk_live_ key.", "error");
+      return;
+    }
+
+    if (statusBox) statusBox.style.display = "none";
+    payBtn.disabled = true;
+    payBtn.textContent = "OPENING MOMO PROMPT...";
+
+    const reference = "KC-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+
+    try {
+      const popup = new PaystackPop();
+      popup.newTransaction({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: amountPesewas,
+        currency: "GHS",
+        ref: reference,
+        channels: ["mobile_money"],
+        metadata: {
+          custom_fields: [
+            { display_name: "Selected Plan", variable_name: "selected_plan", value: planName },
+            { display_name: "Customer Phone", variable_name: "customer_phone", value: phone }
+          ]
+        },
+        onSuccess: function (transaction) {
+          payBtn.disabled = false;
+          payBtn.textContent = "PAY WITH MOMO →";
+
+          localStorage.setItem("kuaducode_premium_active", "true");
+          localStorage.setItem("kuaducode_premium_plan", planName);
+          localStorage.setItem("kuaducode_premium_ref", transaction.reference);
+
+          showStatus(
+            "Payment confirmed! Reference: " + transaction.reference + ". Your " + planName + " is now unlocked!",
+            "success"
+          );
+        },
+        onCancel: function () {
+          payBtn.disabled = false;
+          payBtn.textContent = "PAY WITH MOMO →";
+          showStatus("Payment was cancelled. You were not charged.", "error");
+        },
+        onError: function (error) {
+          payBtn.disabled = false;
+          payBtn.textContent = "PAY WITH MOMO →";
+          showStatus("Payment error: " + (error.message || "Unable to start MoMo prompt."), "error");
+        }
+      });
+    } catch (err) {
+      payBtn.disabled = false;
+      payBtn.textContent = "PAY WITH MOMO →";
+      showStatus("Could not load Paystack. Check your internet connection and try again.", "error");
+    }
+  });
+})();
+
 </script></body></html>
