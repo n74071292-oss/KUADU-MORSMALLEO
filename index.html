@@ -204,13 +204,94 @@ l.parentNode.insertBefore(s, l);
   </small>
   
 </body>
-  <audio id="bgAudio" src="background.mp3" loop preload="auto" style="display: none;"></audio>
+  <!-- KuaduCode Scroll-Triggered Background Audio (Drop right before </body>) -->
+<audio id="kuadu-bg-audio" src="background.mp3" loop preload="metadata"></audio>
 
 <script>
-  const audio = document.getElementById("bgAudio");
-  document.addEventListener("pointerdown", () => {
-    audio.play().catch((err) => console.log("Playback blocked:", err));
-  }, { once: true });
+  (function () {
+    const CONFIG = {
+      targetVolume: 0.2,      // 0.0 to 1.0
+      fadeDurationMs: 1200,   // Smooth fade-in length
+      scrollThresholdPx: 40,  // Minimum scroll distance before starting
+      pauseWhenHidden: true   // Pause when switching browser tabs
+    };
+
+    const audio = document.getElementById('kuadu-bg-audio');
+    if (!audio) return;
+
+    let unlocked = false;
+    let fadeTimer = null;
+
+    function fadeVolume(toVolume, durationMs, onComplete) {
+      clearInterval(fadeTimer);
+      const fromVolume = audio.volume;
+      const steps = Math.max(1, Math.floor(durationMs / 40));
+      let currentStep = 0;
+
+      fadeTimer = setInterval(() => {
+        currentStep += 1;
+        const progress = Math.min(1, currentStep / steps);
+        audio.volume = Math.min(1, Math.max(0, fromVolume + (toVolume - fromVolume) * progress));
+
+        if (progress >= 1) {
+          clearInterval(fadeTimer);
+          if (onComplete) onComplete();
+        }
+      }, 40);
+    }
+
+    function removeUnlockListeners() {
+      window.removeEventListener('scroll', onScrollUnlock);
+      document.body.removeEventListener('scroll', onScrollUnlock);
+      window.removeEventListener('pointerdown', onGestureUnlock);
+      window.removeEventListener('keydown', onGestureUnlock);
+    }
+
+    async function startFromScroll() {
+      if (!audio.getAttribute('src') || !audio.paused) return;
+
+      try {
+        audio.volume = 0;
+        await audio.play();
+        unlocked = true;
+        removeUnlockListeners();
+        fadeVolume(CONFIG.targetVolume, CONFIG.fadeDurationMs);
+      } catch (_) {
+        // Browser still requires a click/tap or key press; keep listeners active
+      }
+    }
+
+    function onScrollUnlock() {
+      const scrollDistance = Math.max(
+        window.scrollY || 0,
+        document.documentElement.scrollTop || 0,
+        document.body.scrollTop || 0
+      );
+
+      if (scrollDistance >= CONFIG.scrollThresholdPx) {
+        startFromScroll();
+      }
+    }
+
+    function onGestureUnlock() {
+      startFromScroll();
+    }
+
+    window.addEventListener('scroll', onScrollUnlock, { passive: true });
+    document.body.addEventListener('scroll', onScrollUnlock, { passive: true });
+    window.addEventListener('pointerdown', onGestureUnlock, { passive: true });
+    window.addEventListener('keydown', onGestureUnlock, { passive: true });
+
+    if (CONFIG.pauseWhenHidden) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (!audio.paused) audio.pause();
+        } else if (unlocked && audio.paused) {
+          startFromScroll();
+        }
+      });
+    }
+  })();
 </script>
   
 </html>
