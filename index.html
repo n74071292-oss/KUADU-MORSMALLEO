@@ -204,6 +204,94 @@ l.parentNode.insertBefore(s, l);
   </small>
   
 </body>
+  <!-- KuaduCode Background Audio (Drop right before </body>) -->
+<audio id="kuadu-bg-audio" src="assets/audio/background-music.mp3" loop preload="metadata"></audio>
+
+<button id="kuadu-audio-toggle" type="button" aria-label="Toggle background music" style="
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 20, 35, 0.85);
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+">
+  🔇 Sound Off
+</button>
+
+<script>
+  (function () {
+    const AUDIO_CONFIG = {
+      volume: 0.2,
+      storageKey: 'kuadu_bg_audio_muted',
+      onLabel: '🔊 Sound On',
+      offLabel: '🔇 Sound Off'
+    };
+
+    const audio = document.getElementById('kuadu-bg-audio');
+    const btn = document.getElementById('kuadu-audio-toggle');
+    if (!audio || !btn) return;
+
+    audio.volume = Math.min(1, Math.max(0, AUDIO_CONFIG.volume));
+    let isMutedPref = localStorage.getItem(AUDIO_CONFIG.storageKey) === 'true';
+
+    function syncButton() {
+      const isPlaying = !audio.paused && !audio.ended;
+      btn.textContent = isPlaying ? AUDIO_CONFIG.onLabel : AUDIO_CONFIG.offLabel;
+      btn.setAttribute('aria-pressed', String(isPlaying));
+    }
+
+    async function attemptPlay() {
+      if (isMutedPref || !audio.getAttribute('src')) {
+        syncButton();
+        return;
+      }
+      try {
+        await audio.play();
+      } catch (_) {
+        // Autoplay blocked or file missing until a valid track is added
+      }
+      syncButton();
+    }
+
+    attemptPlay();
+
+    function unlockOnce(event) {
+      if (event.target === btn) return;
+      document.removeEventListener('pointerdown', unlockOnce);
+      document.removeEventListener('keydown', unlockOnce);
+      if (!isMutedPref && audio.paused) {
+        attemptPlay();
+      }
+    }
+    document.addEventListener('pointerdown', unlockOnce, { passive: true });
+    document.addEventListener('keydown', unlockOnce, { passive: true });
+
+    btn.addEventListener('click', async () => {
+      if (audio.paused) {
+        isMutedPref = false;
+        localStorage.setItem(AUDIO_CONFIG.storageKey, 'false');
+        await attemptPlay();
+      } else {
+        isMutedPref = true;
+        localStorage.setItem(AUDIO_CONFIG.storageKey, 'true');
+        audio.pause();
+        syncButton();
+      }
+    });
+
+    audio.addEventListener('play', syncButton);
+    audio.addEventListener('pause', syncButton);
+  })();
+</script>
 </html>
 
     
