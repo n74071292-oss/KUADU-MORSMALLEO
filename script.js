@@ -994,6 +994,142 @@ async function loadBackgroundAudio(url) {
         document.addEventListener(evt, unlockAudio, { once: true })
       );
     });
+(function () {
+  const ALLOWED_HOSTS = new Set([
+    window.location.hostname,
+    "kuaducode.com",
+    "www.kuaducode.com",
+    "n74071292-oss.github.io"
+  ]);
+
+  const AD_HOST_PATTERNS = [
+    "superficial-disaster.com",
+    "agonizingenthusiasm.com",
+    "quge5.com",
+    "5gvci.com",
+    "acscdn.com",
+    "infolinks.com",
+    "rtmark.net",
+    "doubleclick.net",
+    "googlesyndication.com"
+  ];
+
+  function isAdUrl(url) {
+    if (!url) return false;
+    try {
+      const parsed = new URL(url, window.location.href);
+      const host = parsed.hostname.toLowerCase();
+      if (AD_HOST_PATTERNS.some((p) => host === p || host.endsWith("." + p))) {
+        return true;
+      }
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return true;
+      }
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  function isAllowedUrl(url) {
+    if (!url || isAdUrl(url)) return false;
+    try {
+      const parsed = new URL(url, window.location.href);
+      return ALLOWED_HOSTS.has(parsed.hostname.toLowerCase());
+    } catch {
+      return false;
+    }
+  }
+
+  const nativeOpen = window.open.bind(window);
+  window.open = function (url, target, features) {
+    if (!isAllowedUrl(url)) return null;
+    return nativeOpen(url, target || "_blank", "noopener,noreferrer");
+  };
+
+  const nativeAssign = Location.prototype.assign;
+  const nativeReplace = Location.prototype.replace;
+
+  Location.prototype.assign = function (url) {
+    if (!isAllowedUrl(url)) return;
+    return nativeAssign.call(this, url);
+  };
+
+  Location.prototype.replace = function (url) {
+    if (!isAllowedUrl(url)) return;
+    return nativeReplace.call(this, url);
+  };
+
+  function blockEvent(event) {
+    const target = event.target;
+    const link = target && target.closest ? target.closest("a[href]") : null;
+    if (!link) return;
+
+    const rawHref = link.getAttribute("href");
+    if (!rawHref || rawHref.startsWith("#")) return;
+
+    if (!isAllowedUrl(rawHref)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }
+
+  document.addEventListener("click", blockEvent, true);
+  document.addEventListener("auxclick", blockEvent, true);
+  document.addEventListener("mousedown", blockEvent, true);
+
+  document.addEventListener(
+    "submit",
+    function (event) {
+      const form = event.target;
+      if (!form || !form.action) return;
+      if (!isAllowedUrl(form.action)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    },
+    true
+  );
+
+  function scrubNode(node) {
+    if (!node || node.nodeType !== 1) return;
+
+    if (node.tagName === "META" && (node.httpEquiv || "").toLowerCase() === "refresh") {
+      node.remove();
+      return;
+    }
+
+    if (node.tagName === "IFRAME" && (isAdUrl(node.src) || !node.src)) {
+      node.remove();
+      return;
+    }
+
+    if (node.tagName === "SCRIPT" && isAdUrl(node.src)) {
+      node.remove();
+      return;
+    }
+
+    if (node.matches && node.matches("a[href]")) {
+      const href = node.getAttribute("href");
+      if (href && !href.startsWith("#") && !isAllowedUrl(href)) {
+        node.removeAttribute("href");
+      }
+    }
+  }
+
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) {
+        scrubNode(node);
+        if (node.nodeType === 1 && node.querySelectorAll) {
+          node.querySelectorAll("meta[http-equiv], iframe, script, a[href]").forEach(scrubNode);
+        }
+      }
+    }
+  });
+
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
 
 
 
