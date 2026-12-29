@@ -132,3 +132,81 @@ background-size:50px 50px;animation:drift 20s ease-in-out infinite}
 .payment-panel input:focus{outline:2px solid #9b8cff;outline-offset:2px}
 .payment-panel input[readonly]{opacity:.85}
 .payment-message{min-height:1.5em;line-height:1.6};
+:root {
+  --kuadu-sb-size: 6px;
+  --kuadu-sb-thumb: rgba(129, 140, 248, 0.55);
+  --kuadu-sb-thumb-hover: rgba(165, 180, 252, 0.88);
+  --kuadu-sb-track: transparent;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kuadu-sb-thumb) var(--kuadu-sb-track);
+  scrollbar-gutter: stable;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+*::-webkit-scrollbar {
+  width: var(--kuadu-sb-size);
+  height: var(--kuadu-sb-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--kuadu-sb-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--kuadu-sb-thumb);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+  min-height: 28px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--kuadu-sb-thumb-hover);
+  background-clip: content-box;
+}
+
+[data-kuadu-short-scroll="true"] {
+  position: relative;
+  scrollbar-width: none;
+}
+
+[data-kuadu-short-scroll="true"]::-webkit-scrollbar {
+  display: none;
+}
+
+.kuadu-sb-rail {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  bottom: 4px;
+  width: 5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  z-index: 20;
+}
+
+[data-kuadu-short-scroll="true"]:hover .kuadu-sb-rail,
+[data-kuadu-short-scroll="true"].is-scrolling .kuadu-sb-rail {
+  opacity: 1;
+}
+
+.kuadu-sb-thumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--kuadu-thumb-h, 48px);
+  transform: translateY(var(--kuadu-thumb-y, 0px));
+  border-radius: 999px;
+  background: var(--kuadu-sb-thumb);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kuadu-sb-rail {
+    transition: none;
+  }
+}
