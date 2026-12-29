@@ -1109,7 +1109,149 @@ async function loadBackgroundAudio(url) {
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
 
+function blockBadScrolls(options = {}) {
+  const {
+    lockClasses = ["modal-open", "scroll-locked", "no-scroll", "overflow-hidden"],
+    adSelectors = [
+      'iframe[src*="about:blank"]',
+      'iframe[src*="ad"]',
+      '[class*="ad-modal"]',
+      '[class*="popup-ad"]',
+      '[id*="ad-overlay"]'
+    ],
+    guardDurationMs = 15000,
+    intervalMs = 500,
+    removeBlockingAds = false
+  } = options;
 
+  const isDialogOpen = () =>
+    Boolean(
+      document.querySelector(
+        'dialog[open], [role="dialog"]:not([aria-hidden="true"]), .modal.show, .modal.open'
+      )
+    );
+
+  const isLocked = (el) => {
+    if (!el) return false;
+    const cs = getComputedStyle(el);
+    return (
+      cs.overflow === "hidden" ||
+      cs.overflowY === "hidden" ||
+      cs.position === "fixed" ||
+      Boolean(el.style.top)
+    );
+  };
+
+  const unlockVerticalScroll = () => {
+    if (isDialogOpen()) return;
+    for (const el of [document.documentElement, document.body]) {
+      if (!el || !isLocked(el)) continue;
+      el.style.removeProperty("overflow");
+      el.style.removeProperty("overflow-y");
+      el.style.removeProperty("position");
+      el.style.removeProperty("top");
+      el.style.removeProperty("touch-action");
+    }
+    document.body?.classList.remove(...lockClasses);
+  };
+
+  const clampHorizontalOverflow = () => {
+    const docEl = document.documentElement;
+    const vw = docEl.clientWidth;
+    if (docEl.scrollWidth <= vw) return;
+
+    const candidates = document.querySelectorAll("header, nav, main, section, article, footer");
+    for (const el of candidates) {
+      if (el.tagName === "IFRAME") continue;
+      if (el.scrollWidth > vw + 2 || el.getBoundingClientRect().width > vw + 2) {
+        el.style.maxWidth = "100%";
+        el.style.overflowX = "clip";
+      }
+    }
+  };
+
+  const isViewportOverlay = (el) => {
+    const cs = getComputedStyle(el);
+    const isPinned = cs.position === "fixed" || cs.position === "sticky";
+    if (!isPinned) return false;
+    const rect = el.getBoundingClientRect();
+    const coversWidth = rect.width > window.innerWidth * 0.35;
+    const coversHeight = rect.height > window.innerHeight * 0.35;
+    const highZ = Number.parseInt(cs.zIndex, 10) >= 999;
+    return (coversWidth || coversHeight) && (highZ || el.tagName === "IFRAME");
+  };
+
+  const disarmBlockingOverlays = () => {
+    const selector = adSelectors.join(",");
+    if (selector) {
+      for (const el of document.querySelectorAll(selector)) {
+        if (removeBlockingAds && isViewportOverlay(el)) {
+          el.remove();
+        } else {
+          el.style.pointerEvents = "none";
+        }
+      }
+    }
+
+    for (const el of document.querySelectorAll("iframe, div, section")) {
+      if (el === document.body || el === document.documentElement) continue;
+      if (isViewportOverlay(el) && !el.closest('dialog[open], [role="dialog"]')) {
+        if (removeBlockingAds && el.tagName === "IFRAME") {
+          el.remove();
+        } else {
+          el.style.pointerEvents = "none";
+        }
+      }
+    }
+  };
+
+  let rafId = null;
+  const schedulePass = () => {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      unlockVerticalScroll();
+      clampHorizontalOverflow();
+      disarmBlockingOverlays();
+    });
+  };
+
+  schedulePass();
+
+  const onEscape = (e) => {
+    if (e.key === "Escape") unlockVerticalScroll();
+  };
+  const onResize = () => schedulePass();
+
+  document.addEventListener("keydown", onEscape);
+  window.addEventListener("resize", onResize, { passive: true });
+
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === "attributes" && m.target === document.documentElement) continue;
+      schedulePass();
+      break;
+    }
+  });
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "class"]
+  });
+
+  const timer = setInterval(schedulePass, intervalMs);
+  const stopTimeout = setTimeout(() => clearInterval(timer), guardDurationMs);
+
+  return () => {
+    clearInterval(timer);
+    clearTimeout(stopTimeout);
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    observer.disconnect();
+    document.removeEventListener("keydown", onEscape);
+    window.removeEventListener("resize", onResize);
+  };
+};
 
 
 
