@@ -1253,6 +1253,243 @@ function blockBadScrolls(options = {}) {
   };
 };
 
+function guardClickRedirects(options = {}) {
+  const {
+    maxRedirectsPerWindow = 1,
+    windowMs = 4000,
+    allowedHosts = [window.location.hostname],
+    blockBlankPopups = true,
+    intentGraceMs = 1200,
+    onBlock = null
+  } = options;
 
+  if (window.__kuaduRedirectGuardInstalled) {
+    return window.__kuaduRedirectGuardCleanup || (() => {});
+  }
+
+  const normalizedHosts = new Set(
+    allowedHosts
+      .map((h) => String(h || "").trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  const state = {
+    timestamps: [],
+    lastUserIntentAt: 0,
+    nativeOpen: window.open.bind(window),
+    nativeAssign: Location.prototype.assign,
+    nativeReplace: Location.prototype.replace,
+    nativeDescriptor: Object.getOwnPropertyDescriptor(window, "location")
+  };
+
+  const notifyBlock = (reason, targetUrl) => {
+    if (typeof onBlock === "function") {
+      try {
+        onBlock({ reason, targetUrl, timestamp: Date.now() });
+      } catch {
+      }
+    }
+  };
+
+  const parseTargetUrl = (raw) => {
+    if (typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith("#") || /^javascript:/i.test(trimmed)) {
+      return { local: true, url: null };
+    }
+    try {
+      const parsed = new URL(trimmed, window.location.href);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return { local: true, url: parsed };
+      }
+      return { local: false, url: parsed };
+    } catch {
+      return null;
+    }
+  };
+
+  const isAllowedHost = (parsedUrl) => {
+    if (!parsedUrl) return false;
+    const host = parsedUrl.hostname.toLowerCase();
+    for (const allowed of normalizedHosts) {
+      if (host === allowed || host.endsWith(`.${allowed}`)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const shouldBlockNavigation = (rawUrl, opensNewTab = false) => {
+    const info = parseTargetUrl(rawUrl);
+    if (!info) return { blocked: true, reason: "invalid-url" };
+    if (info.local) return { blocked: false, reason: "local" };
+    if (isAllowedHost(info.url)) return { blocked: false, reason: "allowed-host" };
+
+    const now = Date.now();
+    state.timestamps = state.timestamps.filter((t) => now - t < windowMs);
+
+    if (blockBlankPopups && opensNewTab) {
+      return { blocked: true, reason: "blank-popup" };
+    }
+
+    if (now - state.lastUserIntentAt > intentGraceMs) {
+      return { blocked: true, reason: "no-recent-intent" };
+    }
+
+    if (state.timestamps.length >= maxRedirectsPerWindow) {
+      return { blocked: true, reason: "rate-limited" };
+    }
+
+    state.timestamps.push(now);
+    return { blocked: false, reason: "allowed" };
+  };
+
+  const recordIntent = (e) => {
+    if (e.isTrusted) {
+      state.lastUserIntentAt = Date.now();
+    }
+  };
+
+  const onClickCapture = (e) => {
+    if (!e.isTrusted) {
+      const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+      if (link) {
+        const check = shouldBlockNavigation(link.getAttribute("href"), link.target === "_blank");
+        if (check.blocked) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          notifyBlock("untrusted-click", link.getAttribute("href"));
+        }
+      }
+      return;
+    }
+
+    state.lastUserIntentAt = Date.now();
+    const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+    if (!link) return;
+
+    const href = link.getAttribute("href");
+    const opensNewTab = link.target === "_blank" || e.metaKey || e.ctrlKey;
+    const check = shouldBlockNavigation(href, opensNewTab);
+
+    if (check.blocked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      notifyBlock(check.reason, href);
+    }
+  };
+
+  const onSubmitCapture = (e) => {
+    const form = e.target instanceof HTMLFormElement ? e.target : null;
+    if (!form || !form.action) return;
+    const check = shouldBlockNavigation(form.action, form.target === "_blank");
+    if (check.blocked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      notifyBlock(`form-${check.reason}`, form.action);
+    }
+  };
+
+  window.open = function guardedOpen(url, target, features) {
+    const urlStr = typeof url === "string" ? url : url ? String(url) : "";
+    const opensNewTab = !target || target === "_blank";
+    const check = shouldBlockNavigation(urlStr, opensNewTab);
+    if (check.blocked) {
+      notifyBlock(`window.open:${check.reason}`, urlStr);
+      return null;
+    }
+    return state.nativeOpen(url, target, features);
+  };
+
+  try {
+    Location.prototype.assign = function guardedAssign(url) {
+      const urlStr = String(url ?? "");
+      const check = shouldBlockNavigation(urlStr, false);
+      if (check.blocked) {
+        notifyBlock(`location.assign:${check.reason}`, urlStr);
+        return;
+      }
+      return state.nativeAssign.call(this, url);
+    };
+
+    Location.prototype.replace = function guardedReplace(url) {
+      const urlStr = String(url ?? "");
+      const check = shouldBlockNavigation(urlStr, false);
+      if (check.blocked) {
+        notifyBlock(`location.replace:${check.reason}`, urlStr);
+        return;
+      }
+      return state.nativeReplace.call(this, url);
+    };
+  } catch {
+  }
+
+  document.addEventListener("pointerdown", recordIntent, { capture: true, passive: true });
+  document.addEventListener("keydown", recordIntent, { capture: true, passive: true });
+  document.addEventListener("click", onClickCapture, { capture: true });
+  document.addEventListener("submit", onSubmitCapture, { capture: true });
+
+  const cleanup = () => {
+    document.removeEventListener("pointerdown", recordIntent, { capture: true });
+    document.removeEventListener("keydown", recordIntent, { capture: true });
+    document.removeEventListener("click", onClickCapture, { capture: true });
+    document.removeEventListener("submit", onSubmitCapture, { capture: true });
+    window.open = state.nativeOpen;
+    try {
+      Location.prototype.assign = state.nativeAssign;
+      Location.prototype.replace = state.nativeReplace;
+    } catch {
+    }
+    window.__kuaduRedirectGuardInstalled = false;
+    window.__kuaduRedirectGuardCleanup = null;
+  };
+
+  window.__kuaduRedirectGuardInstalled = true;
+  window.__kuaduRedirectGuardCleanup = cleanup;
+  return cleanup;
+}
+
+function safeOnClick(element, handler, options = {}) {
+  if (!element || typeof handler !== "function") return () => {};
+  const { cooldownMs = 600, allowExternal = false, allowedHosts = [window.location.hostname] } = options;
+  let lastRun = 0;
+
+  const isHostAllowed = (href) => {
+    try {
+      const target = new URL(href, window.location.href);
+      const host = target.hostname.toLowerCase();
+      return allowedHosts.some((h) => {
+        const a = String(h || "").toLowerCase();
+        return a && (host === a || host.endsWith(`.${a}`));
+      });
+    } catch {
+      return false;
+    }
+  };
+
+  const wrapped = (event) => {
+    const now = Date.now();
+    if (now - lastRun < cooldownMs) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    lastRun = now;
+
+    if (!allowExternal && event.currentTarget instanceof HTMLAnchorElement) {
+      const href = event.currentTarget.getAttribute("href");
+      if (href && /^https?:\/\//i.test(href) && !isHostAllowed(href)) {
+        event.preventDefault();
+        return;
+      }
+    }
+
+    return handler(event);
+  };
+
+  element.addEventListener("click", wrapped);
+  return () => element.removeEventListener("click", wrapped);
+}
 
 
