@@ -300,7 +300,13 @@ h1 span { color: var(--text-muted); }
   margin-bottom: 1.4rem;
 }
 .section-header h2 { font-size: 1.35rem; }
-.section-header span { font-size: 0.9rem; color: var(--text-muted); }
+.section-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.section-meta span { font-size: 0.9rem; color: var(--text-muted); }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -621,7 +627,10 @@ footer {
   </div>
   <div class="section-header">
     <h2 id="sectionTitle">Available Free Books</h2>
-    <span id="bookCount">0 books</span>
+    <div class="section-meta">
+      <span id="bookCount">0 books</span>
+      <button type="button" id="clearSavedBtn" class="btn btn-danger btn-sm" style="display: none;" onclick="clearAllFavorites()">Clear All Saved</button>
+    </div>
   </div>
   <div class="grid" id="booksGrid"></div>
   <div class="pagination" id="paginationBar"></div>
@@ -1057,6 +1066,18 @@ function toggleFavorite(id) {
   applyFiltersAndRender();
 }
 
+function clearAllFavorites() {
+  if (favoriteIds.size === 0) return;
+  const count = favoriteIds.size;
+  const confirmed = confirm(`Remove all ${count.toLocaleString()} saved book${count === 1 ? "" : "s"} from your Favorites?`);
+  if (!confirmed) return;
+  favoriteIds.clear();
+  saveFavorites();
+  currentPage = 1;
+  applyFiltersAndRender();
+  showToast("Cleared all saved books.");
+}
+
 function setViewMode(mode) {
   viewMode = mode;
   currentPage = 1;
@@ -1483,6 +1504,9 @@ function applyFiltersAndRender() {
   const countEl = document.getElementById("bookCount");
   const titleEl = document.getElementById("sectionTitle");
   const paginationEl = document.getElementById("paginationBar");
+  const clearSavedBtn = document.getElementById("clearSavedBtn");
+
+  clearSavedBtn.style.display = viewMode === "saved" && favoriteIds.size > 0 ? "inline-flex" : "none";
 
   if (viewMode === "saved") {
     titleEl.textContent = activeLanguage === "All" ? "Saved / Favorite Books" : `Saved ${activeLanguage} Books`;
