@@ -1,1771 +1,1122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-  
-<link rel="icon" type="image/jpeg" href="boy.jpg">
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>KuaduCode — Free Beginner to Pro Books Store</title>
-<style>
-:root {
-  --bg-dark: #0b0d17;
-  --bg-card: #131626;
-  --bg-card-hover: #1a1e33;
-  --border: #252a45;
-  --accent: #4f46e5;
-  --accent-hover: #6366f1;
-  --text-main: #ffffff;
-  --text-muted: #a5b4fc;
-  --success: #2dd4bf;
-  --danger: #f87171;
-  --gold: #fbbf24;
-}
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-}
-body {
-  background: var(--bg-dark);
-  color: var(--text-main);
-  min-height: 100vh;
-  line-height: 1.5;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-}
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes modalPop {
-  from { opacity: 0; transform: scale(0.95) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-@keyframes floatGlow {
-  0%, 100% { transform: translate(-50%, 0) scale(1); opacity: 0.35; }
-  50% { transform: translate(-50%, 18px) scale(1.08); opacity: 0.55; }
-}
-.bg-glow {
-  position: absolute;
-  top: -120px;
-  left: 50%;
-  width: 780px;
-  height: 360px;
-  background: radial-gradient(circle, rgba(79, 70, 229, 0.45) 0%, rgba(11, 13, 23, 0) 72%);
-  filter: blur(55px);
-  pointer-events: none;
-  z-index: 0;
-  animation: floatGlow 7s ease-in-out infinite;
-}
-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(11, 13, 23, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  padding: 1rem 2rem;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-}
-.back-tab {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--text-muted);
-  text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 0.48rem 0.9rem;
-  border-radius: 10px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-.back-tab:hover {
-  color: var(--text-main);
-  border-color: var(--accent);
-  background: var(--bg-card-hover);
-}
-.brand {
-  grid-column: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-.logo-badge {
-  background: var(--accent);
-  color: #ffffff;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-family: monospace;
-  font-weight: 800;
-  font-size: 0.95rem;
-  box-shadow: 0 0 18px rgba(79, 70, 229, 0.5);
-}
-.free-badge-nav {
-  justify-self: end;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  background: rgba(45, 212, 191, 0.14);
-  color: var(--success);
-  border: 1px solid rgba(45, 212, 191, 0.35);
-}
-.hero {
-  position: relative;
-  z-index: 1;
-  max-width: 1120px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 3.5rem 2rem 1.75rem;
-  text-align: center;
-}
-h1 {
-  font-size: clamp(2.1rem, 5vw, 3.35rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  margin-bottom: 0.85rem;
-  animation: fadeSlideUp 0.5s ease both;
-}
-h1 span { color: var(--text-muted); }
-.hero p {
-  color: #cbd5e1;
-  font-size: 1.05rem;
-  max-width: 680px;
-  margin: 0 auto 1.5rem;
-  animation: fadeSlideUp 0.5s ease 0.08s both;
-}
-.stats-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
-}
-.stat-pill {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.4rem 0.95rem;
-  font-size: 0.83rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-.stat-pill strong { color: #ffffff; }
-.search-wrap {
-  max-width: 560px;
-  margin: 0 auto 1.25rem;
-  position: relative;
-}
-.search-wrap input {
-  width: 100%;
-  padding: 0.92rem 2.7rem 0.92rem 2.7rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  color: var(--text-main);
-  font-size: 0.95rem;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.search-wrap input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
-}
-.search-wrap::before {
-  content: "⌕";
-  position: absolute;
-  left: 0.95rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-  font-size: 1.15rem;
-  pointer-events: none;
-}
-.search-clear-btn {
-  position: absolute;
-  right: 0.7rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 1.2rem;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: none;
-  place-items: center;
-}
-.search-clear-btn.visible { display: grid; }
-.search-clear-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  max-width: 980px;
-  margin: 0 auto;
-}
-.filter-pill {
-  padding: 0.42rem 0.88rem;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  background: var(--bg-card);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-.filter-pill:hover {
-  color: #ffffff;
-  border-color: var(--accent);
-}
-.filter-pill.active {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-}
-.store-section {
-  position: relative;
-  z-index: 1;
-  max-width: 1120px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 1.5rem 2rem 4rem;
-  flex: 1;
-}
-.view-tabs {
-  display: inline-flex;
-  gap: 0.5rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  padding: 0.35rem;
-  border-radius: 12px;
-  margin-bottom: 1.4rem;
-}
-.view-tab {
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  transition: all 0.18s ease;
-}
-.view-tab:hover {
-  color: #ffffff;
-}
-.view-tab.active {
-  background: var(--accent);
-  color: #ffffff;
-}
-.tab-count {
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 0.12rem 0.48rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-}
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1.4rem;
-}
-.section-header h2 { font-size: 1.35rem; }
-.section-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-.section-meta span { font-size: 0.9rem; color: var(--text-muted); }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.4rem;
-}
-.no-results {
-  grid-column: 1 / -1;
-  background: var(--bg-card);
-  border: 1px dashed var(--border);
-  border-radius: 16px;
-  padding: 3rem 1.5rem;
-  text-align: center;
-}
-.no-results h3 { font-size: 1.2rem; margin-bottom: 0.45rem; }
-.no-results p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
-.book-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.book-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
-}
-.book-cover {
-  height: 150px;
-  padding: 1.15rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: linear-gradient(135deg, #312e81 0%, #11162c 100%);
-  border-bottom: 1px solid var(--border);
-}
-.book-badge-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-.lang-tag {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  background: rgba(79, 70, 229, 0.35);
-  color: #e0e7ff;
-  border: 1px solid rgba(165, 180, 252, 0.45);
-}
-.free-tag {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--success);
-  background: rgba(45, 212, 191, 0.14);
-  border: 1px solid rgba(45, 212, 191, 0.35);
-  padding: 0.18rem 0.5rem;
-  border-radius: 6px;
-}
-.book-cover-title {
-  font-size: 1.06rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #ffffff;
-}
-.book-body {
-  padding: 1.15rem;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 0.55rem;
-}
-.book-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-.file-size {
-  color: var(--success);
-  font-weight: 600;
-  font-size: 0.78rem;
-  white-space: nowrap;
-}
-.book-desc {
-  font-size: 0.88rem;
-  color: #e2e8f0;
-  flex: 1;
-}
-.book-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.75rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border);
-}
-.pagination {
-  margin-top: 2.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-.page-info {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  padding: 0 0.5rem;
-}
-.btn {
-  padding: 0.62rem 1rem;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.86rem;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  text-decoration: none;
-}
-.btn:active { transform: scale(0.96); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-.btn-primary { background: var(--accent); color: #ffffff; }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-.btn-secondary { background: var(--bg-dark); color: var(--text-main); border-color: var(--border); }
-.btn-secondary:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-card-hover); }
-.btn-danger { background: rgba(248, 113, 113, 0.12); color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
-.btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.24); }
-.btn-fav {
-  background: rgba(251, 191, 36, 0.08);
-  color: var(--gold);
-  border-color: rgba(251, 191, 36, 0.32);
-}
-.btn-fav:hover:not(:disabled) {
-  background: rgba(251, 191, 36, 0.2);
-}
-.btn-fav.saved {
-  background: var(--gold);
-  color: #11162c;
-  border-color: var(--gold);
-}
-.btn-sm { padding: 0.48rem 0.76rem; font-size: 0.8rem; border-radius: 8px; }
-.btn-grow { flex: 1; white-space: nowrap; }
-.toast {
-  position: fixed;
-  bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: #1e1b4b;
-  color: #ffffff;
-  border: 1px solid var(--accent);
-  padding: 0.75rem 1.25rem;
-  border-radius: 12px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 200;
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-}
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(4, 6, 14, 0.86);
-  backdrop-filter: blur(6px);
-  display: none;
-  place-items: center;
-  z-index: 100;
-  padding: 1rem;
-}
-.modal-backdrop.open { display: grid; animation: fadeIn 0.2s ease-out; }
-.modal {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  width: 100%;
-  max-width: 460px;
-  padding: 1.75rem;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
-  animation: modalPop 0.24s ease;
-}
-.modal-lg { max-width: 960px; height: 88vh; display: flex; flex-direction: column; }
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.15rem;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-.modal-header h2 { font-size: 1.12rem; }
-.close-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 1.4rem;
-  cursor: pointer;
-}
-.close-btn:hover { color: #ffffff; }
-.form-group { margin-bottom: 1rem; }
-.form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem; }
-.form-group input, .form-group textarea, .form-group select {
-  width: 100%;
-  padding: 0.7rem 0.9rem;
-  background: var(--bg-dark);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--text-main);
-  font-size: 0.92rem;
-  outline: none;
-}
-.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
-.error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 0.4rem; min-height: 1.2em; }
-.pdf-viewer {
-  width: 100%;
-  flex: 1;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #1a1e33;
-}
-footer {
-  border-top: 1px solid var(--border);
-  background: rgba(19, 22, 38, 0.55);
-  padding: 2rem;
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-.footer-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.65rem;
-}
-.contact-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.contact-link {
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 600;
-  padding: 0.22rem 0.6rem;
-  border-radius: 8px;
-  background: rgba(79, 70, 229, 0.25);
-  border: 1px solid rgba(165, 180, 252, 0.35);
-}
-.contact-link:hover { background: var(--accent); color: #ffffff; }
-@media (max-width: 600px) {
-  header { padding: 0.9rem 1rem; grid-template-columns: auto 1fr; gap: 0.75rem; }
-  .free-badge-nav { display: none; }
-  .brand { grid-column: 2; justify-self: end; }
-  .hero { padding: 2.75rem 1rem 1.25rem; }
-  .store-section { padding: 1rem 1rem 3rem; }
-}
-</style>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/jpeg" href="boy.jpg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuaduCode — Free Programming Books Store</title>
+  <style>
+    :root {
+      --bg-dark: #090b14;
+      --bg-elevated: #0f1324;
+      --bg-card: #13182c;
+      --bg-card-hover: #19203a;
+      --border: #262f52;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-accent: #c7d2fe;
+      --success: #2dd4bf;
+      --danger: #fb7185;
+      --gold: #fbbf24;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image: radial-gradient(rgba(129, 140, 248, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes floatGlow {
+      0%, 100% { transform: translate(-50%, 0) scale(1); opacity: 0.42; }
+      50% { transform: translate(-50%, 16px) scale(1.06); opacity: 0.62; }
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: -140px;
+      left: 50%;
+      width: 920px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, rgba(45, 212, 191, 0.12) 45%, rgba(9, 11, 20, 0) 74%);
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatGlow 8s ease-in-out infinite;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 20, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.95rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .back-tab {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--text-accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    .back-tab:hover { color: var(--text-main); border-color: var(--accent); background: var(--bg-card-hover); transform: translateX(-2px); }
+
+    .brand { grid-column: 2; display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      color: #ffffff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.4);
+    }
+
+    .free-badge-nav {
+      justify-self: end;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(45, 212, 191, 0.32);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3.25rem 2rem 1.5rem;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(2.15rem, 5vw, 3.3rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.9rem;
+      animation: fadeSlideUp 0.45s ease both;
+    }
+    h1 span {
+      background: linear-gradient(90deg, #c7d2fe, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 1.04rem;
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+      animation: fadeSlideUp 0.45s ease 0.08s both;
+    }
+
+    .stats-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; margin-bottom: 1.65rem; }
+    .stat-pill {
+      background: rgba(19, 24, 44, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-pill strong { color: #ffffff; }
+
+    .search-wrap { max-width: 600px; margin: 0 auto 1.15rem; position: relative; }
+    .search-wrap input {
+      width: 100%;
+      padding: 0.95rem 2.8rem 0.95rem 2.8rem;
+      background: rgba(19, 24, 44, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2); }
+    .search-wrap::before {
+      content: "⌕";
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      pointer-events: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 0.7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+    }
+    .search-clear-btn.visible { display: grid; }
+    .search-clear-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.48rem; max-width: 1020px; margin: 0 auto 0.85rem; }
+    .filter-pill {
+      padding: 0.44rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-accent);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-pill:hover { color: #ffffff; border-color: var(--accent); transform: translateY(-1px); }
+    .filter-pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35); }
+
+    .sub-filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
+    .level-pill {
+      padding: 0.32rem 0.78rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .level-pill:hover, .level-pill.active { color: var(--success); border-color: rgba(45, 212, 191, 0.45); background: rgba(45, 212, 191, 0.08); }
+
+    .store-section { position: relative; z-index: 1; max-width: 1140px; width: 100%; margin: 0 auto; padding: 1.4rem 2rem 4rem; flex: 1; }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1.25rem; }
+
+    .view-tabs {
+      display: inline-flex;
+      gap: 0.35rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.32rem;
+      border-radius: var(--radius-md);
+    }
+    .view-tab {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.18s ease;
+    }
+    .view-tab:hover { color: #ffffff; }
+    .view-tab.active { background: var(--accent); color: #ffffff; }
+    .tab-count { font-size: 0.74rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+
+    .sort-select {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.56rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.35rem; }
+    .section-header h2 { font-size: 1.3rem; letter-spacing: -0.015em; }
+    .section-meta { display: inline-flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .section-meta span { font-size: 0.88rem; color: var(--text-muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.35rem; }
+
+    .no-results {
+      grid-column: 1 / -1;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+    .no-results h3 { font-size: 1.2rem; margin-bottom: 0.45rem; }
+    .no-results p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+
+    .book-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .book-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45); }
+
+    .book-cover {
+      height: 152px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.34) 0%, rgba(15, 19, 36, 0.96) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .book-badge-row { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap; }
+    .lang-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--text-accent);
+      border: 1px solid rgba(165, 180, 252, 0.38);
+    }
+    .free-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--success);
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+    .book-cover-title { font-size: 1.05rem; font-weight: 700; line-height: 1.28; color: #ffffff; }
+
+    .book-body { padding: 1.15rem; display: flex; flex-direction: column; flex: 1; gap: 0.6rem; }
+    .book-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; color: var(--text-muted); }
+    .file-size { color: var(--success); font-weight: 600; font-size: 0.78rem; white-space: nowrap; }
+    .book-desc { font-size: 0.88rem; color: #e2e8f0; }
+
+    .note-snippet {
+      margin-top: auto;
+      background: rgba(9, 11, 20, 0.65);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-accent);
+    }
+    .note-snippet strong { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--success); margin-bottom: 0.15rem; }
+
+    .book-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: 0.65rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); }
+
+    .pagination { margin-top: 2.35rem; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.65rem; }
+    .page-info { font-size: 0.9rem; color: var(--text-muted); padding: 0 0.5rem; }
+
+    .btn {
+      padding: 0.62rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-card-hover); }
+    .btn-danger { background: rgba(251, 113, 133, 0.12); color: var(--danger); border-color: rgba(251, 113, 133, 0.32); }
+    .btn-danger:hover:not(:disabled) { background: rgba(251, 113, 133, 0.24); }
+    .btn-fav { background: rgba(251, 191, 36, 0.08); color: var(--gold); border-color: rgba(251, 191, 36, 0.32); }
+    .btn-fav:hover:not(:disabled) { background: rgba(251, 191, 36, 0.2); }
+    .btn-fav.saved { background: var(--gold); color: #090b14; border-color: var(--gold); }
+    .btn-sm { padding: 0.48rem 0.76rem; font-size: 0.8rem; border-radius: var(--radius-sm); }
+    .btn-grow { flex: 1; white-space: nowrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #171c36;
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      padding: 0.78rem 1.3rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 14, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: grid; animation: fadeIn 0.2s ease-out; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 470px;
+      padding: 1.75rem;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      animation: modalPop 0.22s ease;
+    }
+    .modal-lg { max-width: 980px; height: 88vh; display: flex; flex-direction: column; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; gap: 1rem; flex-wrap: wrap; }
+    .modal-header h2 { font-size: 1.12rem; }
+    .close-btn { background: transparent; border: none; color: var(--text-muted); font-size: 1.45rem; cursor: pointer; line-height: 1; }
+    .close-btn:hover { color: #ffffff; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--text-accent); margin-bottom: 0.35rem; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 0.72rem 0.92rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent); }
+    .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 0.4rem; min-height: 1.2em; }
+    .pdf-viewer { width: 100%; flex: 1; border: 1px solid var(--border); border-radius: var(--radius-md); background: #1a1e33; }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(15, 19, 36, 0.78);
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 0.65rem; }
+    .contact-line { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; justify-content: center; }
+    .contact-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.24rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+    }
+    .contact-link:hover { background: var(--accent); }
+
+    @media (max-width: 640px) {
+      header { padding: 0.9rem 1rem; grid-template-columns: auto 1fr; }
+      .free-badge-nav { display: none; }
+      .brand { grid-column: 2; justify-self: end; }
+      .hero { padding: 2.5rem 1rem 1.15rem; }
+      .store-section { padding: 1rem 1rem 3rem; }
+    }
+  </style>
 </head>
 <body>
-<div class="bg-glow" aria-hidden="true"></div>
-<header>
-  <a class="back-tab" href="https://kuaducode.com/" title="Back to KuaduCode">
-    <span>&larr;</span> Back
-  </a>
-  <div class="brand">
-    <div class="logo-badge">&lt;/&gt;</div>
-    <span>Books <span style="color: var(--text-muted);">Store</span></span>
-  </div>
-  <span class="free-badge-nav">Free Beginner to Pro</span>
-</header>
+  <div class="bg-glow" aria-hidden="true"></div>
 
-<section class="hero">
-  <h1>KuaduCode <span>Beginner to Pro PDFs</span></h1>
-  <p>Download 10,000+ complete 12-page PDF programming books structured from Beginner foundations through Intermediate, Advanced, and Pro engineering levels — 100% free.</p>
-  <div class="stats-row">
-    <span class="stat-pill"><strong>10,000</strong> Free PDFs</span>
-    <span class="stat-pill"><strong>12 Pages</strong> Per Book</span>
-    <span class="stat-pill"><strong>Beginner &rarr; Pro</strong> Path</span>
-    <span class="stat-pill"><strong>$0.00</strong> Always Free</span>
-  </div>
-  <div class="search-wrap">
-    <input type="text" id="searchInput" placeholder="Search 10,000+ Beginner-to-Pro PDFs by language, topic, or author..." autocomplete="off" />
-    <button type="button" id="searchClearBtn" class="search-clear-btn" title="Clear search" onclick="clearSearch()">&times;</button>
-  </div>
-  <div class="filter-bar" id="filterBar"></div>
-</section>
-
-<main class="store-section">
-  <div class="view-tabs" role="tablist">
-    <button type="button" class="view-tab active" id="tabAll" onclick="setViewMode('all')">
-      All Books
-    </button>
-    <button type="button" class="view-tab" id="tabSaved" onclick="setViewMode('saved')">
-      &#9733; Saved Books <span class="tab-count" id="savedCount">0</span>
-    </button>
-  </div>
-  <div class="section-header">
-    <h2 id="sectionTitle">Available Free Books</h2>
-    <div class="section-meta">
-      <span id="bookCount">0 books</span>
-      <button type="button" id="clearSavedBtn" class="btn btn-danger btn-sm" style="display: none;" onclick="clearAllFavorites()">Clear All Saved</button>
+  <header>
+    <a class="back-tab" href="https://kuaducode.com/" title="Back to KuaduCode">
+      <span>&larr;</span> Back
+    </a>
+    <div class="brand">
+      <div class="logo-badge">&lt;/&gt;</div>
+      <span>Books <span style="color: var(--text-muted);">Store</span></span>
     </div>
-  </div>
-  <div class="grid" id="booksGrid"></div>
-  <div class="pagination" id="paginationBar"></div>
-</main>
+    <span class="free-badge-nav">Free Library</span>
+  </header>
 
-<footer>
-  <div class="footer-inner">
-    <div class="contact-line">
-      <span>Need help or want to reach us? Contact us via phone:</span>
-      <a class="contact-link" href="tel:0502319623">0502319623</a>
+  <section class="hero">
+    <h1>KuaduCode <span>Engineering PDFs</span></h1>
+    <p>Browse and download 10,000 free 12-page programming books with practical code patterns, concurrency notes, and production guidance across 10 languages.</p>
+    <div class="stats-row">
+      <span class="stat-pill"><strong>10,000</strong> Free PDFs</span>
+      <span class="stat-pill"><strong>12 Pages</strong> Per Book</span>
+      <span class="stat-pill"><strong>10</strong> Languages</span>
+      <span class="stat-pill"><strong>$0.00</strong> Free Access</span>
     </div>
-    <div>&copy; 2026 KuaduCode Books Store &mdash; Free Beginner to Pro Library</div>
-  </div>
-</footer>
-
-<div class="toast" id="toast"></div>
-
-<div class="modal-backdrop" id="authModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h2 id="authModalTitle">Owner Verification</h2>
-      <button class="close-btn" onclick="closeModals()">&times;</button>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search PDFs by language, topic, notes, or author..." autocomplete="off" />
+      <button type="button" id="searchClearBtn" class="search-clear-btn" title="Clear search" onclick="clearSearch()">&times;</button>
     </div>
-    <form id="authForm" onsubmit="verifySecret(event)">
-      <div class="form-group">
-        <label for="secretInput">Secret Code</label>
-        <input type="password" id="secretInput" placeholder="Enter secret code..." autocomplete="off" required />
-        <div class="error-msg" id="authError"></div>
-      </div>
-      <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width: 100%;">Unlock Upload</button>
-    </form>
-  </div>
-</div>
+    <div class="filter-bar" id="filterBar"></div>
+    <div class="sub-filter-bar" id="levelBar"></div>
+  </section>
 
-<div class="modal-backdrop" id="uploadModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h2>Upload Free PDF Book</h2>
-      <button class="close-btn" onclick="closeModals()">&times;</button>
+  <main class="store-section">
+    <div class="toolbar">
+      <div class="view-tabs" role="tablist">
+        <button type="button" class="view-tab active" id="tabAll" onclick="setViewMode('all')">All Books</button>
+        <button type="button" class="view-tab" id="tabSaved" onclick="setViewMode('saved')">
+          &#9733; Saved Books <span class="tab-count" id="savedCount">0</span>
+        </button>
+      </div>
+      <select id="sortSelect" class="sort-select" aria-label="Sort books" onchange="setSortMode(this.value)">
+        <option value="default">Sort: Catalog Order</option>
+        <option value="title-asc">Sort: Title (A–Z)</option>
+        <option value="lang-asc">Sort: Language (A–Z)</option>
+      </select>
     </div>
-    <form id="uploadForm" onsubmit="handleUpload(event)">
-      <div class="form-group">
-        <label for="bookTitle">Book Title</label>
-        <input type="text" id="bookTitle" placeholder="Enter book title" required />
-      </div>
-      <div class="form-group">
-        <label for="bookAuthor">Author</label>
-        <input type="text" id="bookAuthor" placeholder="Enter author name" required />
-      </div>
-      <div class="form-group">
-        <label for="bookLang">Language</label>
-        <select id="bookLang">
-          <option value="Python">Python</option>
-          <option value="JavaScript">JavaScript</option>
-          <option value="HTML & CSS">HTML &amp; CSS</option>
-          <option value="C++">C++</option>
-          <option value="Java">Java</option>
-          <option value="Rust">Rust</option>
-          <option value="SQL">SQL</option>
-          <option value="TypeScript">TypeScript</option>
-          <option value="Go">Go</option>
-          <option value="PHP">PHP</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="bookDesc">Description</label>
-        <textarea id="bookDesc" rows="2" placeholder="Short summary of the book" required></textarea>
-      </div>
-      <div class="form-group">
-        <label for="pdfFile">PDF File</label>
-        <input type="file" id="pdfFile" accept="application/pdf" required />
-        <div class="error-msg" id="uploadError"></div>
-      </div>
-      <button type="submit" class="btn btn-primary" style="width: 100%;">Publish Free PDF</button>
-    </form>
-  </div>
-</div>
 
-<div class="modal-backdrop" id="previewModal">
-  <div class="modal modal-lg">
-    <div class="modal-header">
-      <h2 id="previewTitle">Book Reader</h2>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <button id="previewOpenTabBtn" class="btn btn-secondary btn-sm">Open in New Tab</button>
-        <button id="previewDownloadBtn" class="btn btn-primary btn-sm">Download Free PDF</button>
+    <div class="section-header">
+      <h2 id="sectionTitle">Available Free Books</h2>
+      <div class="section-meta">
+        <span id="bookCount">0 books</span>
+        <button type="button" id="clearSavedBtn" class="btn btn-danger btn-sm" style="display: none;" onclick="clearAllFavorites()">Clear All Saved</button>
+      </div>
+    </div>
+
+    <div class="grid" id="booksGrid"></div>
+    <div class="pagination" id="paginationBar"></div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="contact-line">
+        <span>Need help or want to reach us? Contact us via phone:</span>
+        <a class="contact-link" href="tel:0502319623">0502319623</a>
+      </div>
+      <div>&copy; 2027 KuaduCode Books Store &mdash; Free Programming Library</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Owner Verification</h2>
         <button class="close-btn" onclick="closeModals()">&times;</button>
       </div>
+      <form id="authForm" onsubmit="verifySecret(event)">
+        <div class="form-group">
+          <label for="secretInput">Secret Code</label>
+          <input type="password" id="secretInput" placeholder="Enter secret code..." autocomplete="off" required />
+          <div class="error-msg" id="authError"></div>
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width: 100%;">Unlock Upload</button>
+      </form>
     </div>
-    <iframe id="pdfViewer" class="pdf-viewer" src="about:blank"></iframe>
   </div>
-</div>
 
-<script>
-const SECRET_CODE = "owuo";
-const DB_NAME = "kuaducode_books_db";
-const DB_VERSION = 1;
-const STORE_NAME = "books";
-const DELETED_KEY = "kuaducode_deleted_catalog_ids";
-const FAVORITES_KEY = "kuaducode_favorite_book_ids";
-const PAGE_SIZE = 24;
-const CATALOG_TOTAL = 10000;
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Upload Free PDF Book</h2>
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+      </div>
+      <form id="uploadForm" onsubmit="handleUpload(event)">
+        <div class="form-group">
+          <label for="bookTitle">Book Title</label>
+          <input type="text" id="bookTitle" placeholder="Enter book title" required />
+        </div>
+        <div class="form-group">
+          <label for="bookAuthor">Author</label>
+          <input type="text" id="bookAuthor" placeholder="Enter author name" required />
+        </div>
+        <div class="form-group">
+          <label for="bookLang">Language</label>
+          <select id="bookLang">
+            <option value="Python">Python</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="HTML & CSS">HTML &amp; CSS</option>
+            <option value="C++">C++</option>
+            <option value="Java">Java</option>
+            <option value="Rust">Rust</option>
+            <option value="SQL">SQL</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="Go">Go</option>
+            <option value="PHP">PHP</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bookDesc">Description</label>
+          <textarea id="bookDesc" rows="2" placeholder="Short summary of the book" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="pdfFile">PDF File</label>
+          <input type="file" id="pdfFile" accept="application/pdf" required />
+          <div class="error-msg" id="uploadError"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Publish Free PDF</button>
+      </form>
+    </div>
+  </div>
 
-const LANGUAGES = [
-  "Python", "JavaScript", "HTML & CSS", "C++", "Java",
-  "Rust", "SQL", "TypeScript", "Go", "PHP"
-];
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="previewTitle">Book Reader</h2>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <button id="previewOpenTabBtn" class="btn btn-secondary btn-sm">Open in New Tab</button>
+          <button id="previewDownloadBtn" class="btn btn-primary btn-sm">Download Free PDF</button>
+          <button class="close-btn" onclick="closeModals()">&times;</button>
+        </div>
+      </div>
+      <iframe id="pdfViewer" class="pdf-viewer" src="about:blank"></iframe>
+    </div>
+  </div>
 
-const TOPICS = [
-  "Variables, Data Types & Memory Basics",
-  "Control Flow, Conditionals & Pattern Logic",
-  "Loops, Iteration & Performance Tuning",
-  "Functions, Scope & Modular Architecture",
-  "Data Structures: Arrays, Lists & Maps",
-  "Object-Oriented Design & Encapsulation",
-  "Error Handling, Exceptions & Debugging",
-  "File I/O, Streams & Serialization",
-  "Algorithms, Searching & Sorting",
-  "Asynchronous Programming & Concurrency",
-  "Testing, Unit Suites & Quality Assurance",
-  "Security Practices & Input Validation",
-  "APIs, HTTP Requests & JSON Parsing",
-  "Database Integration & Query Safety",
-  "CLI Tools & Automation Workflows",
-  "Clean Code, Refactoring & Patterns",
-  "Deployment, Packaging & Optimization",
-  "Real-World Project Blueprints",
-  "Networking, Sockets & Protocols",
-  "Interview Prep & Problem Solving"
-];
+  <script>
+    const SECRET_CODE = "owuo";
+    const DB_NAME = "kuaducode_books_db";
+    const DB_VERSION = 1;
+    const STORE_NAME = "books";
+    const DELETED_KEY = "kuaducode_deleted_catalog_ids";
+    const FAVORITES_KEY = "kuaducode_favorite_book_ids";
+    const PAGE_SIZE = 24;
+    const CATALOG_TOTAL = 10000;
 
-const FORMATS = [
-  "Complete Course", "Mastery Book", "Handbook", "Field Guide", "Deep Dive",
-  "Playbook", "Study Manual", "Reference Book", "Workshop Notes", "Pro Guide"
-];
+    const LANGUAGES = ["Python", "JavaScript", "HTML & CSS", "C++", "Java", "Rust", "SQL", "TypeScript", "Go", "PHP"];
+    const TRACKS = ["All Tracks", "Core & Syntax", "Systems & Memory", "Concurrency & I/O", "Architecture & Security"];
 
-const AUTHORS = [
-  "KuaduCode Learning", "KuaduCode Press", "Ada Osei", "Kwame Mensah",
-  "Abena Boateng", "Kofi Owusu", "Daniel Asante", "Grace Tetteh",
-  "Samuel Amoah", "Sarah Darko"
-];
+    const TOPICS = [
+      "Variables, Data Types & Memory Basics",
+      "Control Flow, Conditionals & Pattern Logic",
+      "Loops, Iteration & Performance Tuning",
+      "Functions, Scope & Modular Architecture",
+      "Data Structures: Arrays, Lists & Maps",
+      "Object-Oriented Design & Encapsulation",
+      "Error Handling, Exceptions & Debugging",
+      "File I/O, Streams & Serialization",
+      "Algorithms, Searching & Sorting",
+      "Asynchronous Programming & Concurrency",
+      "Testing, Unit Suites & Quality Assurance",
+      "Security Practices & Input Validation",
+      "APIs, HTTP Requests & JSON Parsing",
+      "Database Integration & Query Safety",
+      "CLI Tools & Automation Workflows",
+      "Clean Code, Refactoring & Patterns",
+      "Deployment, Packaging & Optimization",
+      "Real-World Project Blueprints",
+      "Networking, Sockets & Protocols",
+      "Interview Prep & Problem Solving"
+    ];
 
-const LANG_BEGINNER = {
-  "Python": [
-    "name = 'KuaduCode'",
-    "score = 95",
-    "if score >= 50:",
-    "    print(f'{name} passed with {score}%')"
-  ],
-  "JavaScript": [
-    "const name = 'KuaduCode';",
-    "const score = 95;",
-    "if (score >= 50) {",
-    "  console.log(`${name} passed with ${score}%`);",
-    "}"
-  ],
-  "HTML & CSS": [
-    "<section class=\"hero\">",
-    "  <h1>Hello KuaduCode</h1>",
-    "  <p>Semantic HTML defines structure cleanly.</p>",
-    "</section>"
-  ],
-  "C++": [
-    "#include <iostream>",
-    "int main() {",
-    "  int score = 95;",
-    "  std::cout << \"Score: \" << score << std::endl;",
-    "  return 0;",
-    "}"
-  ],
-  "Java": [
-    "public class Main {",
-    "  public static void main(String[] args) {",
-    "    int score = 95;",
-    "    System.out.println(\"Score: \" + score);",
-    "  }",
-    "}"
-  ],
-  "Rust": [
-    "fn main() {",
-    "    let score = 95;",
-    "    if score >= 50 {",
-    "        println!(\"Passed with {}%\", score);",
-    "    }",
-    "}"
-  ],
-  "SQL": [
-    "CREATE TABLE students (id INT PRIMARY KEY, name TEXT, score INT);",
-    "INSERT INTO students VALUES (1, 'Adu', 95);",
-    "SELECT name, score FROM students WHERE score >= 50;"
-  ],
-  "TypeScript": [
-    "const studentName: string = 'KuaduCode';",
-    "const score: number = 95;",
-    "const passed: boolean = score >= 50;",
-    "console.log({ studentName, score, passed });"
-  ],
-  "Go": [
-    "package main",
-    "import \"fmt\"",
-    "func main() {",
-    "  score := 95",
-    "  fmt.Println(\"Passed with\", score)",
-    "}"
-  ],
-  "PHP": [
-    "<?php",
-    "$name = 'KuaduCode';",
-    "$score = 95;",
-    "echo \"$name passed with $score%\";"
-  ]
-};
+    const FORMATS = ["Complete Course", "Mastery Book", "Handbook", "Field Guide", "Deep Dive", "Playbook", "Study Manual", "Reference Book", "Workshop Notes", "Guide"];
+    const AUTHORS = ["KuaduCode Learning", "KuaduCode Press", "Ada Osei", "Kwame Mensah", "Abena Boateng", "Kofi Owusu", "Daniel Asante", "Grace Tetteh", "Samuel Amoah", "Sarah Darko"];
 
-const LANG_INTERMEDIATE = {
-  "Python": [
-    "def calculate_total(items, tax_rate=0.05):",
-    "    subtotal = sum(item['price'] for item in items)",
-    "    return round(subtotal * (1 + tax_rate), 2)",
-    "basket = [{'name': 'Book', 'price': 25}, {'name': 'Pen', 'price': 5}]",
-    "print('Total:', calculate_total(basket))"
-  ],
-  "JavaScript": [
-    "function groupBy(items, key) {",
-    "  return items.reduce((acc, item) => {",
-    "    const k = item[key];",
-    "    acc[k] = acc[k] || [];",
-    "    acc[k].push(item);",
-    "    return acc;",
-    "  }, {});",
-    "}"
-  ],
-  "HTML & CSS": [
-    ".card-grid {",
-    "  display: grid;",
-    "  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));",
-    "  gap: 1.25rem;",
-    "}"
-  ],
-  "C++": [
-    "#include <vector>",
-    "int sumVector(const std::vector<int>& nums) {",
-    "  int total = 0;",
-    "  for (int n : nums) total += n;",
-    "  return total;",
-    "}"
-  ],
-  "Java": [
-    "public static int balance(int[] entries) {",
-    "  int total = 0;",
-    "  for (int e : entries) total += e;",
-    "  return total;",
-    "}"
-  ],
-  "Rust": [
-    "fn safe_divide(a: f64, b: f64) -> Option<f64> {",
-    "    if b == 0.0 { None } else { Some(a / b) }",
-    "}"
-  ],
-  "SQL": [
-    "SELECT student_name, COUNT(course_id) AS enrolled",
-    "FROM enrollments",
-    "WHERE status = 'active'",
-    "GROUP BY student_name",
-    "HAVING COUNT(course_id) >= 2;"
-  ],
-  "TypeScript": [
-    "interface BookRecord { id: string; title: string; pages: number; }",
-    "function summarize(book: BookRecord): string {",
-    "  return `${book.title} (${book.pages} pages)`;",
-    "}"
-  ],
-  "Go": [
-    "func addAll(nums []int) int {",
-    "  sum := 0",
-    "  for _, n := range nums { sum += n }",
-    "  return sum",
-    "}"
-  ],
-  "PHP": [
-    "function formatPrice(float $amount, string $currency = 'GHS'): string {",
-    "    return $currency . ' ' . number_format($amount, 2);",
-    "}"
-  ]
-};
+    const LANG_NOTES = {
+      "Python": "Prioritizes readability, C-extension interop, generators, and structured async I/O; watch GIL constraints on CPU-bound tasks.",
+      "JavaScript": "Event-loop driven with microtask queues, closures, and prototype chains; avoid blocking the main thread or leaking closures.",
+      "HTML & CSS": "Semantic landmarks and cascade layers govern accessibility and maintainability; prefer container queries and composited transforms.",
+      "C++": "Deterministic RAII lifetimes, move semantics, and templates enable zero-overhead code; guard against UB, dangling references, and data races.",
+      "Java": "JVM JIT compilation, G1/ZGC collectors, and virtual threads support high-throughput services; profile allocations before tuning flags.",
+      "Rust": "Ownership, borrowing, and lifetimes prevent use-after-free and data races at compile time; design around explicit Result/Option boundaries.",
+      "SQL": "Declarative relational algebra with MVCC and cost-based planners; inspect EXPLAIN plans, composite indexes, and transaction isolation levels.",
+      "TypeScript": "Structural type narrowing, discriminated unions, and strict compiler flags catch API drift early without adding runtime overhead.",
+      "Go": "Explicit error values, CSP channels, and fast builds fit networked daemons; bound goroutine lifecycles with contexts and worker pools.",
+      "PHP": "Request-scoped execution with OPcache, strict_types, and PDO prepared statements; keep domain logic decoupled from templates."
+    };
 
-const LANG_ADVANCED = {
-  "Python": [
-    "import asyncio",
-    "async def fetch_batch(urls):",
-    "    async def worker(url):",
-    "        await asyncio.sleep(0.05)",
-    "        return {'url': url, 'ok': True}",
-    "    return await asyncio.gather(*(worker(u) for u in urls))"
-  ],
-  "JavaScript": [
-    "async function fetchWithRetry(url, retries = 3) {",
-    "  for (let i = 0; i < retries; i++) {",
-    "    try {",
-    "      const res = await fetch(url);",
-    "      if (res.ok) return await res.json();",
-    "    } catch (err) {",
-    "      if (i === retries - 1) throw err;",
-    "    }",
-    "  }",
-    "}"
-  ],
-  "HTML & CSS": [
-    "@container card (min-width: 420px) {",
-    "  .card { display: grid; grid-template-columns: 160px 1fr; }",
-    "}",
-    "@media (prefers-reduced-motion: reduce) {",
-    "  * { animation-duration: 0.01ms !important; }",
-    "}"
-  ],
-  "C++": [
-    "template <typename T>",
-    "class SafeBuffer {",
-    "  std::vector<T> data;",
-    "public:",
-    "  void push(T val) { data.push_back(std::move(val)); }",
-    "  size_t size() const { return data.size(); }",
-    "};"
-  ],
-  "Java": [
-    "import java.util.List;",
-    "int activeTotal = orders.stream()",
-    "  .filter(Order::isPaid)",
-    "  .mapToInt(Order::getAmount)",
-    "  .sum();"
-  ],
-  "Rust": [
-    "fn double_evens(nums: &[i32]) -> Vec<i32> {",
-    "    nums.iter()",
-    "        .copied()",
-    "        .filter(|n| n % 2 == 0)",
-    "        .map(|n| n * 2)",
-    "        .collect()",
-    "}"
-  ],
-  "SQL": [
-    "WITH ranked AS (",
-    "  SELECT name, score,",
-    "    RANK() OVER (ORDER BY score DESC) AS pos",
-    "  FROM students",
-    ")",
-    "SELECT * FROM ranked WHERE pos <= 5;"
-  ],
-  "TypeScript": [
-    "type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };",
-    "function unwrap<T>(res: ApiResult<T>, fallback: T): T {",
-    "  return res.ok ? res.data : fallback;",
-    "}"
-  ],
-  "Go": [
-    "func worker(jobs <-chan int, results chan<- int) {",
-    "  for j := range jobs {",
-    "    results <- j * j",
-    "  }",
-    "}"
-  ],
-  "PHP": [
-    "$pdo->prepare('SELECT * FROM users WHERE email = :email')",
-    "    ->execute(['email' => $email]);",
-    "$user = $stmt->fetch(PDO::FETCH_ASSOC);"
-  ]
-};
-
-const LANG_NOTES = {
-  "Python": "Python prioritizes readability, indentation-based blocks, and a rich standard library suited for automation, web backends, AI, and data engineering.",
-  "JavaScript": "JavaScript powers interactive browser UIs and Node.js servers with first-class functions, closures, promises, and event-driven async execution.",
-  "HTML & CSS": "HTML defines semantic document structure and accessibility while CSS controls responsive layout, typography, grid systems, and animations.",
-  "C++": "C++ provides high-performance systems control with strong static typing, RAII memory management, templates, and zero-overhead abstractions.",
-  "Java": "Java compiles to portable JVM bytecode and excels at enterprise backends, strict object-oriented design, concurrency, and strong tooling.",
-  "Rust": "Rust enforces memory safety and data-race freedom at compile time through ownership, borrowing, and lifetimes without a garbage collector.",
-  "SQL": "SQL is the declarative standard for relational databases, enabling precise filtering, joins, aggregation, indexing, and transactional integrity.",
-  "TypeScript": "TypeScript extends JavaScript with static types, interfaces, and compile-time checks that catch bugs early in large-scale codebases.",
-  "Go": "Go focuses on simplicity, fast compilation, explicit error handling, and lightweight goroutines for scalable cloud services and CLI tools.",
-  "PHP": "PHP powers dynamic server-side web applications with straightforward database access, templating, and modern object-oriented frameworks."
-};
-
-let pendingAction = null;
-let bookToDeleteId = null;
-let activeBlobUrl = null;
-let dbInstance = null;
-let activeLanguage = "All";
-let viewMode = "all";
-let currentPage = 1;
-let customBooks = [];
-let catalogBooks = [];
-let filteredBooks = [];
-let favoriteIds = new Set();
-let toastTimer = null;
-
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-}
-
-function loadFavorites() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY));
-    favoriteIds = new Set(Array.isArray(raw) ? raw : []);
-  } catch (e) {
-    favoriteIds = new Set();
-  }
-}
-
-function saveFavorites() {
-  try {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favoriteIds]));
-  } catch (e) {}
-  updateSavedCount();
-}
-
-function updateSavedCount() {
-  const badge = document.getElementById("savedCount");
-  if (badge) badge.textContent = favoriteIds.size.toLocaleString();
-}
-
-function toggleFavorite(id) {
-  const book = findBookById(id);
-  if (!book) return;
-  if (favoriteIds.has(id)) {
-    favoriteIds.delete(id);
-    showToast(`Removed "${book.title}" from Saved Books`);
-  } else {
-    favoriteIds.add(id);
-    showToast(`Saved "${book.title}" to Favorites`);
-  }
-  saveFavorites();
-  applyFiltersAndRender();
-}
-
-function clearAllFavorites() {
-  if (favoriteIds.size === 0) return;
-  const count = favoriteIds.size;
-  const confirmed = confirm(`Remove all ${count.toLocaleString()} saved book${count === 1 ? "" : "s"} from your Favorites?`);
-  if (!confirmed) return;
-  favoriteIds.clear();
-  saveFavorites();
-  currentPage = 1;
-  applyFiltersAndRender();
-  showToast("Cleared all saved books.");
-}
-
-function setViewMode(mode) {
-  viewMode = mode;
-  currentPage = 1;
-  document.getElementById("tabAll").classList.toggle("active", mode === "all");
-  document.getElementById("tabSaved").classList.toggle("active", mode === "saved");
-  applyFiltersAndRender();
-}
-
-function openDb() {
-  return new Promise((resolve, reject) => {
-    if (dbInstance) return resolve(dbInstance);
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = (event) => {
-      const db = event.target.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: "id" });
+    const LANG_ADVANCED_NOTES = {
+      "Python": {
+        memory: "Use __slots__, generators, and memoryview/array buffers for large datasets; inspect tracemalloc snapshots for reference cycles.",
+        concurrency: "Offload CPU work to multiprocessing, native extensions, or subinterpreters; keep asyncio coroutines free of synchronous blocking calls.",
+        pitfalls: "Avoid mutable default arguments, catch narrow exceptions, and pin dependency hashes in production."
+      },
+      "JavaScript": {
+        memory: "Detach DOM listeners, prefer WeakMap/WeakSet for metadata caches, and capture heap snapshots to spot retained closures.",
+        concurrency: "Understand Promise.allSettled vs all, AbortController cancellation, and Worker Threads for heavy parsing.",
+        pitfalls: "Normalize error shapes, validate untrusted JSON schemas, and guard against prototype pollution."
+      },
+      "HTML & CSS": {
+        memory: "Minimize layout thrashing by reading geometry before writing, and use content-visibility for off-screen sections.",
+        concurrency: "Keep animations on transform/opacity and avoid heavy paint filters on sticky or scrolling layers.",
+        pitfalls: "Test keyboard focus order, contrast ratios, and reduced-motion preferences across viewports."
+      },
+      "C++": {
+        memory: "Prefer std::unique_ptr, span/string_view (with lifetime discipline), and custom allocators for hot loops.",
+        concurrency: "Use std::jthread, atomic memory orderings intentionally, and lock hierarchies to prevent deadlocks.",
+        pitfalls: "Enable ASan, UBSan, and TSan in CI; avoid raw owning pointers and implicit narrowing conversions."
+      },
+      "Java": {
+        memory: "Minimize short-lived object churn in hot paths, use primitive streams carefully, and monitor metaspace and direct buffers.",
+        concurrency: "Favor immutable DTOs, structured concurrency, and bounded executors over unbounded thread creation.",
+        pitfalls: "Beware of classloader leaks, unchecked thread-local retention, and silent exception swallowing."
+      },
+      "Rust": {
+        memory: "Minimize Arc/Mutex contention with message passing or read-mostly snapshots; use Cow to avoid unnecessary clones.",
+        concurrency: "Send/Sync bounds enforce thread safety; never hold std::sync::MutexGuard across .await points.",
+        pitfalls: "Avoid blanket unwrap() in services; audit unsafe blocks and document invariants."
+      },
+      "SQL": {
+        memory: "Tune work_mem/sort buffers per workload, stream large result sets with cursors, and avoid SELECT * in hot queries.",
+        concurrency: "Choose READ COMMITTED vs REPEATABLE READ deliberately; keep transactions short and retry serialization conflicts.",
+        pitfalls: "Watch N+1 query patterns, non-sargable predicates on indexed columns, and lock-timeout cascades."
+      },
+      "TypeScript": {
+        memory: "Keep build-time type graphs lean with project references and type-only imports to speed incremental compilation.",
+        concurrency: "Share DTO contracts across boundaries while validating payloads at runtime (e.g., Zod/Valibot).",
+        pitfalls: "Avoid any escape hatches and stale generated OpenAPI/GraphQL client types."
+      },
+      "Go": {
+        memory: "Reuse buffers via sync.Pool only when benchmarked, pre-size slices, and watch escape analysis output.",
+        concurrency: "Always pass context.Context for cancellation/deadlines, close channels from senders, and guard shared maps with sync.RWMutex.",
+        pitfalls: "Check every returned error, cap concurrency with semaphores, and expose pprof on internal ports."
+      },
+      "PHP": {
+        memory: "Stream large CSV/XML exports with generators and reset long-lived worker state in queue consumers.",
+        concurrency: "Use message queues and idempotency keys for background jobs rather than long HTTP requests.",
+        pitfalls: "Enforce prepared statements, verify CSRF/authz on every route, and scrub logs of secrets."
       }
     };
-    request.onsuccess = () => {
-      dbInstance = request.result;
-      resolve(dbInstance);
+
+    const LANG_BEGINNER = {
+      "Python": ["name = 'KuaduCode'", "score = 95", "if score >= 50:", "    print(f'{name} passed with {score}%')"],
+      "JavaScript": ["const name = 'KuaduCode';", "const score = 95;", "if (score >= 50) {", "  console.log(`${name} passed with ${score}%`);", "}"],
+      "HTML & CSS": ["<section class=\"hero\">", "  <h1>Hello KuaduCode</h1>", "  <p>Semantic HTML defines structure cleanly.</p>", "</section>"],
+      "C++": ["#include <iostream>", "int main() {", "  int score = 95;", "  std::cout << \"Score: \" << score << std::endl;", "  return 0;", "}"],
+      "Java": ["public class Main {", "  public static void main(String[] args) {", "    int score = 95;", "    System.out.println(\"Score: \" + score);", "  }", "}"],
+      "Rust": ["fn main() {", "    let score = 95;", "    if score >= 50 {", "        println!(\"Passed with {}%\", score);", "    }", "}"],
+      "SQL": ["CREATE TABLE students (id INT PRIMARY KEY, name TEXT, score INT);", "INSERT INTO students VALUES (1, 'Adu', 95);", "SELECT name, score FROM students WHERE score >= 50;"],
+      "TypeScript": ["const studentName: string = 'KuaduCode';", "const score: number = 95;", "const passed: boolean = score >= 50;", "console.log({ studentName, score, passed });"],
+      "Go": ["package main", "import \"fmt\"", "func main() {", "  score := 95", "  fmt.Println(\"Passed with\", score)", "}"],
+      "PHP": ["<?php", "$name = 'KuaduCode';", "$score = 95;", "echo \"$name passed with $score%\";"]
     };
-    request.onerror = () => reject(request.error);
-  });
-}
 
-async function getAllBooksFromDb() {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const req = tx.objectStore(STORE_NAME).getAll();
-    req.onsuccess = () => resolve(req.result || []);
-    req.onerror = () => reject(req.error);
-  });
-}
+    const LANG_INTERMEDIATE = {
+      "Python": ["def calculate_total(items, tax_rate=0.05):", "    subtotal = sum(item['price'] for item in items)", "    return round(subtotal * (1 + tax_rate), 2)"],
+      "JavaScript": ["function groupBy(items, key) {", "  return items.reduce((acc, item) => {", "    (acc[item[key]] ??= []).push(item);", "    return acc;", "  }, {});", "}"],
+      "HTML & CSS": [".card-grid {", "  display: grid;", "  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));", "  gap: 1.25rem;", "}"],
+      "C++": ["#include <vector>", "int sumVector(const std::vector<int>& nums) {", "  int total = 0;", "  for (int n : nums) total += n;", "  return total;", "}"],
+      "Java": ["public static int balance(int[] entries) {", "  int total = 0;", "  for (int e : entries) total += e;", "  return total;", "}"],
+      "Rust": ["fn safe_divide(a: f64, b: f64) -> Option<f64> {", "    if b == 0.0 { None } else { Some(a / b) }", "}"],
+      "SQL": ["SELECT student_name, COUNT(course_id) AS enrolled", "FROM enrollments WHERE status = 'active'", "GROUP BY student_name HAVING COUNT(course_id) >= 2;"],
+      "TypeScript": ["interface BookRecord { id: string; title: string; pages: number; }", "const summarize = (b: BookRecord) => `${b.title} (${b.pages}p)`;"],
+      "Go": ["func addAll(nums []int) int {", "  sum := 0", "  for _, n := range nums { sum += n }", "  return sum", "}"],
+      "PHP": ["function formatPrice(float $amount, string $currency = 'GHS'): string {", "  return $currency . ' ' . number_format($amount, 2);", "}"]
+    };
 
-async function putBookInDb(book) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const req = tx.objectStore(STORE_NAME).put(book);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
-}
+    const LANG_ADVANCED = {
+      "Python": ["import asyncio", "async def fetch_batch(urls, sem):", "    async with sem:", "        await asyncio.sleep(0.05)", "        return len(urls)"],
+      "JavaScript": ["async function fetchWithRetry(url, retries = 3, signal) {", "  for (let i = 0; i < retries; i++) {", "    const res = await fetch(url, { signal });", "    if (res.ok) return res.json();", "  }", "}"],
+      "HTML & CSS": ["@container card (min-width: 420px) { .card { grid-template-columns: 160px 1fr; } }", "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }"],
+      "C++": ["template <typename T> class SafeBuffer {", "  std::vector<T> data;", "public: void push(T v) { data.push_back(std::move(v)); } };"],
+      "Java": ["var activeTotal = orders.stream().filter(Order::isPaid).mapToInt(Order::getAmount).sum();"],
+      "Rust": ["fn double_evens(nums: &[i32]) -> Vec<i32> {", "    nums.iter().copied().filter(|n| n % 2 == 0).map(|n| n * 2).collect()", "}"],
+      "SQL": ["WITH ranked AS (SELECT name, RANK() OVER (ORDER BY score DESC) AS pos FROM students)", "SELECT * FROM ranked WHERE pos <= 5;"],
+      "TypeScript": ["type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };", "const unwrap = <T>(r: ApiResult<T>, fb: T) => (r.ok ? r.data : fb);"],
+      "Go": ["func worker(ctx context.Context, jobs <-chan int) {", "  for { select { case <-ctx.Done(): return; case j, ok := <-jobs: if !ok { return } _ = j * j } }", "}"],
+      "PHP": ["$stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');", "$stmt->execute(['email' => $email]);"]
+    };
 
-async function deleteBookFromDb(id) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    const req = tx.objectStore(STORE_NAME).delete(id);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
-}
+    let pendingAction = null, bookToDeleteId = null, activeBlobUrl = null, dbInstance = null;
+    let activeLanguage = "All", activeTrack = "All Tracks", sortMode = "default", viewMode = "all", currentPage = 1;
+    let customBooks = [], catalogBooks = [], filteredBooks = [], favoriteIds = new Set(), toastTimer = null;
 
-function getDeletedIds() {
-  try {
-    const list = JSON.parse(localStorage.getItem(DELETED_KEY));
-    return new Set(Array.isArray(list) ? list : []);
-  } catch (e) {
-    return new Set();
-  }
-}
-
-function markIdDeleted(id) {
-  const ids = getDeletedIds();
-  ids.add(id);
-  try {
-    localStorage.setItem(DELETED_KEY, JSON.stringify([...ids]));
-  } catch (e) {}
-}
-
-function generateCatalog() {
-  const deleted = getDeletedIds();
-  const list = [];
-  for (let i = 0; i < CATALOG_TOTAL; i++) {
-    const id = `cat-${i + 1}`;
-    if (deleted.has(id)) continue;
-    const lang = LANGUAGES[i % LANGUAGES.length];
-    const topic = TOPICS[Math.floor(i / LANGUAGES.length) % TOPICS.length];
-    const format = FORMATS[(i * 3) % FORMATS.length];
-    const author = AUTHORS[i % AUTHORS.length];
-    const edition = Math.floor(i / 200) + 1;
-    const vol = (i % 50) + 1;
-    const title = `${lang}: ${topic.split(":")[0]} — ${format} (Vol. ${vol})`;
-    const fileName = `${lang.replace(/[^a-zA-Z0-9]/g, "-")}-Beginner-to-Pro-Vol-${vol}.pdf`;
-    list.push({
-      id,
-      title,
-      author,
-      lang,
-      topic,
-      level: "Beginner to Pro",
-      edition,
-      vol,
-      desc: `12-page Beginner to Pro guide covering ${topic.toLowerCase()} in ${lang}: fundamentals, modular patterns, async/concurrency, security, capstone project, and interview Q&A.`,
-      fileName,
-      isGenerated: true,
-      pages: 12,
-      createdAt: -i
-    });
-  }
-  return list;
-}
-
-function pdfEscape(str) {
-  return String(str)
-    .replace(/\\/g, "\\\\")
-    .replace(/\(/g, "\\(")
-    .replace(/\)/g, "\\)")
-    .replace(/[^\x20-\x7E]/g, " ");
-}
-
-function wrapText(text, maxChars) {
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let line = "";
-  for (const w of words) {
-    if ((line + " " + w).trim().length <= maxChars) {
-      line = (line + " " + w).trim();
-    } else {
-      if (line) lines.push(line);
-      line = w;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
 
-function buildPageStream(lines, pageNum, totalPages, book) {
-  const ops = [];
-  ops.push("BT");
-  ops.push("/F1 9 Tf");
-  ops.push("50 760 Td");
-  ops.push(`(${pdfEscape("KuaduCode FREE  |  Beginner to Pro  |  " + book.lang + "  |  Ed. " + book.edition)}) Tj`);
-  ops.push("0 -10 Td");
-  ops.push(`(${pdfEscape("--------------------------------------------------------------------------------")}) Tj`);
-  let yShift = -22;
-  for (const item of lines) {
-    ops.push(`0 ${yShift} Td`);
-    ops.push(`/F1 ${item.size} Tf`);
-    ops.push(`(${pdfEscape(item.text)}) Tj`);
-    yShift = -item.gap;
-  }
-  ops.push("ET");
-  ops.push("BT /F1 9 Tf 50 38 Td");
-  ops.push(`(${pdfEscape("Page " + pageNum + " of " + totalPages + "  |  " + book.title)}) Tj`);
-  ops.push("ET");
-  return ops.join("\n");
-}
-
-function addWrapped(arr, text, size = 10.5, gap = 15, max = 82) {
-  for (const l of wrapText(text, max)) {
-    arr.push({ text: l, size, gap });
-  }
-}
-
-function createRichPdfBlob(book) {
-  const langOverview = LANG_NOTES[book.lang] || "";
-  const begCode = LANG_BEGINNER[book.lang] || [];
-  const intCode = LANG_INTERMEDIATE[book.lang] || [];
-  const advCode = LANG_ADVANCED[book.lang] || [];
-
-  const page1 = [
-    { text: book.title, size: 16, gap: 22 },
-    { text: `Author: ${book.author}  |  Path: Beginner -> Intermediate -> Advanced -> Pro`, size: 10.5, gap: 18 },
-    { text: `Language: ${book.lang}  |  Core Topic: ${book.topic}`, size: 10.5, gap: 24 },
-    { text: "Table of Contents (12 Pages)", size: 13, gap: 18 },
-    { text: "Page 1  -  Cover & Roadmap Overview", size: 10, gap: 14 },
-    { text: "Page 2  -  [Beginner] Core Mental Model & Terminology", size: 10, gap: 14 },
-    { text: "Page 3  -  [Beginner] First Syntax & Annotated Example", size: 10, gap: 14 },
-    { text: "Page 4  -  [Intermediate] Modular Functions & Data Flow", size: 10, gap: 14 },
-    { text: "Page 5  -  [Intermediate] Real-World Code Pattern", size: 10, gap: 14 },
-    { text: "Page 6  -  [Intermediate] Error Handling & Edge Cases", size: 10, gap: 14 },
-    { text: "Page 7  -  [Advanced] Async, Concurrency & Optimization", size: 10, gap: 14 },
-    { text: "Page 8  -  [Advanced] Production-Ready Pattern", size: 10, gap: 14 },
-    { text: "Page 9  -  [Pro] Clean Architecture & Security", size: 10, gap: 14 },
-    { text: "Page 10 -  [Pro] Debugging & Performance Checklist", size: 10, gap: 14 },
-    { text: "Page 11 -  Capstone Project & Practice Challenges", size: 10, gap: 14 },
-    { text: "Page 12 -  Interview Q&A & Complete Answer Key", size: 10, gap: 22 },
-    { text: "Overview", size: 12.5, gap: 16 }
-  ];
-  addWrapped(page1, `This free 12-page guide takes you from zero to professional mastery in ${book.topic} using ${book.lang}. ${langOverview}`);
-
-  const page2 = [{ text: "PART 1: BEGINNER  -  Core Mental Model & Terminology", size: 13, gap: 20 }];
-  addWrapped(page2, `Every program follows three simple steps: take Input, run clear Logic, and return Output. When starting with ${book.topic.toLowerCase()} in ${book.lang}, focus on writing small, predictable pieces you can trace line by line.`);
-  page2.push({ text: "", size: 10, gap: 12 });
-  page2.push({ text: "Beginner Vocabulary:", size: 11.5, gap: 17 });
-  [
-    "Variable: A named container holding a value in memory.",
-    "Data Type: The kind of value (text, number, boolean, list, or object).",
-    "Condition: A rule that chooses which code path runs next.",
-    "Loop: Repeating an action safely across a collection or count.",
-    "Function: A reusable block of code with inputs and an output."
-  ].forEach((t) => addWrapped(page2, `* ${t}`, 10.5, 15, 80));
-
-  const page3 = [
-    { text: "PART 1: BEGINNER  -  First Syntax & Annotated Example", size: 13, gap: 20 },
-    { text: `Type and run this clean beginner example in ${book.lang}:`, size: 10.5, gap: 16 },
-    { text: "-----------------------------------------------------------------------", size: 10, gap: 14 }
-  ];
-  begCode.forEach((line) => page3.push({ text: line, size: 10, gap: 15 }));
-  page3.push({ text: "-----------------------------------------------------------------------", size: 10, gap: 18 });
-  page3.push({ text: "Beginner Checkpoint:", size: 11.5, gap: 17 });
-  [
-    "1. Change the values and predict the output before running.",
-    "2. Identify which line checks the condition or formats the result.",
-    "3. Explain in your own words what happens if the input is 0 or empty."
-  ].forEach((t) => addWrapped(page3, t, 10.5, 15, 80));
-
-  const page4 = [{ text: "PART 2: INTERMEDIATE  -  Modular Functions & Data Flow", size: 13, gap: 20 }];
-  addWrapped(page4, `As projects grow beyond 50 lines, keeping everything in one block becomes hard to read. Intermediate developers organize ${book.lang} code into small, single-purpose functions with clear inputs and predictable return values.`);
-  page4.push({ text: "", size: 10, gap: 14 });
-  [
-    "- Single Responsibility: One function does one job well.",
-    "- Explicit Parameters: Pass data in instead of reading hidden globals.",
-    "- Pure Logic: Prefer returning new values over mutating shared objects.",
-    "- Readable Naming: Name functions after actions and variables after nouns."
-  ].forEach((t) => addWrapped(page4, t, 10.5, 15, 80));
-
-  const page5 = [
-    { text: "PART 2: INTERMEDIATE  -  Real-World Code Pattern", size: 13, gap: 20 },
-    { text: `Study this intermediate ${book.lang} pattern used in real apps:`, size: 10.5, gap: 16 },
-    { text: "-----------------------------------------------------------------------", size: 10, gap: 14 }
-  ];
-  intCode.forEach((line) => page5.push({ text: line, size: 10, gap: 15 }));
-  page5.push({ text: "-----------------------------------------------------------------------", size: 10, gap: 18 });
-  addWrapped(page5, `Practice Exercise: Adapt this pattern to process a list of 10 real items from your own project domain (inventory, grades, expenses, or users).`);
-
-  const page6 = [{ text: "PART 2: INTERMEDIATE  -  Error Handling & Edge Cases", size: 13, gap: 20 }];
-  addWrapped(page6, "Programs rarely fail on ideal inputs; they fail on empty strings, missing fields, null values, network drops, and unexpected types. Always guard boundaries early.");
-  page6.push({ text: "", size: 10, gap: 14 });
-  [
-    "1. Validate inputs at the start of every public function.",
-    "2. Return clear, actionable error messages instead of silent failures.",
-    "3. Test with empty arrays, zero, negative numbers, and huge inputs.",
-    "4. Log context (what failed and why) without exposing secrets."
-  ].forEach((t) => addWrapped(page6, t, 10.5, 15, 80));
-
-  const page7 = [{ text: "PART 3: ADVANCED  -  Async, Concurrency & Optimization", size: 13, gap: 20 }];
-  addWrapped(page7, `Advanced ${book.lang} engineering requires understanding how memory, I/O, and CPU scale under load. Non-blocking operations prevent slow network or disk tasks from freezing your application.`);
-  page7.push({ text: "", size: 10, gap: 14 });
-  [
-    "* Time Complexity: Prefer O(1) hash maps/sets over nested O(n^2) scans.",
-    "* Memory Efficiency: Stream large files instead of loading everything at once.",
-    "* Batching: Group small repeated database or API calls to reduce latency.",
-    "* Profiling First: Always measure bottlenecks before optimizing."
-  ].forEach((t) => addWrapped(page7, t, 10.5, 15, 80));
-
-  const page8 = [
-    { text: "PART 3: ADVANCED  -  Production-Ready Pattern", size: 13, gap: 20 },
-    { text: `Analyze this advanced ${book.lang} snippet built for reliability:`, size: 10.5, gap: 16 },
-    { text: "-----------------------------------------------------------------------", size: 10, gap: 14 }
-  ];
-  advCode.forEach((line) => page8.push({ text: line, size: 10, gap: 15 }));
-  page8.push({ text: "-----------------------------------------------------------------------", size: 10, gap: 18 });
-  addWrapped(page8, `Notice how this pattern isolates failures, keeps data types predictable, and stays easy to unit test and maintain inside a team repository.`);
-
-  const page9 = [{ text: "PART 4: PRO  -  Clean Architecture & Security", size: 13, gap: 20 }];
-  addWrapped(page9, "Professional software engineers design systems that stay easy to change years after launch and safe against malicious input.");
-  page9.push({ text: "", size: 10, gap: 14 });
-  page9.push({ text: "Architecture Principles:", size: 11.5, gap: 16 });
-  [
-    "- Separate UI/Transport layer, Business Logic layer, and Data Storage layer.",
-    "- Keep configuration and API keys in environment variables, never in source.",
-    "- Write small automated tests for every bug fix so regressions never return."
-  ].forEach((t) => addWrapped(page9, t, 10.5, 15, 80));
-  page9.push({ text: "", size: 10, gap: 12 });
-  page9.push({ text: "Security Essentials:", size: 11.5, gap: 16 });
-  [
-    "- Never trust raw user input; validate, sanitize, and escape outputs.",
-    "- Use parameterized queries to prevent SQL injection completely.",
-    "- Enforce least-privilege access on tokens, files, and database roles."
-  ].forEach((t) => addWrapped(page9, t, 10.5, 15, 80));
-
-  const page10 = [{ text: "PART 4: PRO  -  Debugging & Performance Checklist", size: 13, gap: 20 }];
-  [
-    "[ ] Reproduce the issue consistently with the smallest test case.",
-    "[ ] Read the exact stack trace from root cause upward.",
-    "[ ] Inspect types, boundary indices, and async timing.",
-    "[ ] Verify database indexes on frequently filtered or joined columns.",
-    "[ ] Remove unused dependencies and dead code before shipping.",
-    "[ ] Confirm error states display gracefully to end users.",
-    "[ ] Document tricky decisions briefly for future maintainers."
-  ].forEach((c) => page10.push({ text: c, size: 10.5, gap: 18 }));
-
-  const page11 = [{ text: "Capstone Project & Practice Challenges", size: 13, gap: 20 }];
-  addWrapped(page11, `Complete all three tiers to prove your Beginner-to-Pro mastery of ${book.topic} in ${book.lang}:`);
-  page11.push({ text: "", size: 10, gap: 14 });
-  [
-    "Tier 1 (Beginner): Build a clean script or component demonstrating input validation and formatted output.",
-    "Tier 2 (Intermediate): Add persistent storage (file, JSON, or DB), filtering, and automated checks for 5 edge cases.",
-    "Tier 3 (Pro): Refactor into layered modules, add retry/error resilience, benchmark performance on 10,000 records, and write a clear README."
-  ].forEach((ex) => {
-    addWrapped(page11, ex, 10.5, 15, 80);
-    page11.push({ text: "", size: 10, gap: 10 });
-  });
-
-  const page12 = [
-    { text: "Interview Q&A & Complete Answer Key", size: 13, gap: 20 },
-    { text: "Q1: Why separate business logic from UI or database code?", size: 10.5, gap: 15 },
-    { text: "Q2: Why prefer parameterized SQL queries over string concatenation?", size: 10.5, gap: 15 },
-    { text: "Q3: What is the first rule of performance optimization?", size: 10.5, gap: 22 },
-    { text: "Answers:", size: 12, gap: 16 },
-    { text: "A1: It keeps code modular, testable, reusable, and safe to refactor.", size: 10.5, gap: 15 },
-    { text: "A2: Parameterized queries eliminate SQL injection vulnerabilities.", size: 10.5, gap: 15 },
-    { text: "A3: Measure and profile first so you optimize actual bottlenecks.", size: 10.5, gap: 24 },
-    { text: "Congratulations!", size: 12.5, gap: 16 }
-  ];
-  addWrapped(page12, `You completed the full 12-page Beginner to Pro guide for ${book.title}. Visit KuaduCode Books Store anytime to explore more free guides across all 10 programming languages.`);
-
-  const pages = [page1, page2, page3, page4, page5, page6, page7, page8, page9, page10, page11, page12];
-  const totalPages = pages.length;
-  const objects = [];
-  objects.push("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n");
-  const kidsRefs = pages.map((_, idx) => `${4 + idx * 2} 0 R`).join(" ");
-  objects.push(`2 0 obj << /Type /Pages /Kids [${kidsRefs}] /Count ${totalPages} >> endobj\n`);
-  objects.push("3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n");
-
-  for (let i = 0; i < totalPages; i++) {
-    const stream = buildPageStream(pages[i], i + 1, totalPages, book);
-    const pageObjNum = 4 + i * 2;
-    const contentObjNum = pageObjNum + 1;
-    objects.push(`${pageObjNum} 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 612 792] /Contents ${contentObjNum} 0 R >> endobj\n`);
-    objects.push(`${contentObjNum} 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj\n`);
-  }
-
-  const header = "%PDF-1.4\n";
-  let offset = header.length;
-  const offsets = [0];
-  let body = "";
-  for (const obj of objects) {
-    offsets.push(offset);
-    body += obj;
-    offset += obj.length;
-  }
-
-  const xrefStart = offset;
-  const pad = (n) => String(n).padStart(10, "0");
-  let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
-  for (let i = 1; i < offsets.length; i++) {
-    xref += `${pad(offsets[i])} 00000 n \n`;
-  }
-  const trailer = `trailer << /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-  return new Blob([header + body + xref + trailer], { type: "application/pdf" });
-}
-
-function dataUrlToBlob(dataUrl) {
-  const parts = dataUrl.split(",");
-  const mimeMatch = parts[0].match(/:(.*?);/);
-  const mime = mimeMatch ? mimeMatch[1] : "application/pdf";
-  const binary = atob(parts[1]);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new Blob([bytes], { type: mime });
-}
-
-function getBookBlob(book) {
-  if (!book) return null;
-  if (book.pdfBlob instanceof Blob) return book.pdfBlob;
-  if (book.pdfUrl) return dataUrlToBlob(book.pdfUrl);
-  if (book.isGenerated) return createRichPdfBlob(book);
-  return null;
-}
-
-function formatSizeMB(bytes) {
-  const mb = bytes / (1024 * 1024);
-  return mb < 0.01 ? `${mb.toFixed(3)} MB` : `${mb.toFixed(2)} MB`;
-}
-
-function getBookSizeLabel(book) {
-  if (book.isGenerated) return `${book.pages} pages PDF`;
-  const blob = getBookBlob(book);
-  return blob ? formatSizeMB(blob.size) : "PDF";
-}
-
-function renderFilterBar() {
-  const bar = document.getElementById("filterBar");
-  const all = ["All", ...LANGUAGES];
-  bar.innerHTML = all.map((lang) => `
-    <button type="button" class="filter-pill ${activeLanguage === lang ? "active" : ""}" onclick="setLanguage('${escapeAttr(lang)}')">
-      ${escapeHtml(lang)}
-    </button>
-  `).join("");
-}
-
-function setLanguage(lang) {
-  activeLanguage = lang;
-  currentPage = 1;
-  renderFilterBar();
-  applyFiltersAndRender();
-}
-
-function applyFiltersAndRender() {
-  const rawQuery = document.getElementById("searchInput").value.trim();
-  const query = rawQuery.toLowerCase();
-  const allBooks = [...customBooks, ...catalogBooks];
-
-  filteredBooks = allBooks.filter((b) => {
-    if (viewMode === "saved" && !favoriteIds.has(b.id)) {
-      return false;
+    function loadFavorites() {
+      try { const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY)); favoriteIds = new Set(Array.isArray(raw) ? raw : []); }
+      catch { favoriteIds = new Set(); }
     }
-    if (activeLanguage !== "All" && (b.lang || "Python") !== activeLanguage) {
-      return false;
+    function saveFavorites() {
+      try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favoriteIds])); } catch {}
+      updateSavedCount();
     }
-    if (!query) return true;
-    return (
-      (b.title && b.title.toLowerCase().includes(query)) ||
-      (b.author && b.author.toLowerCase().includes(query)) ||
-      (b.lang && b.lang.toLowerCase().includes(query)) ||
-      (b.topic && b.topic.toLowerCase().includes(query)) ||
-      (b.level && b.level.toLowerCase().includes(query)) ||
-      (b.desc && b.desc.toLowerCase().includes(query))
-    );
-  });
-
-  const totalPages = Math.max(1, Math.ceil(filteredBooks.length / PAGE_SIZE));
-  if (currentPage > totalPages) currentPage = totalPages;
-
-  const grid = document.getElementById("booksGrid");
-  const countEl = document.getElementById("bookCount");
-  const titleEl = document.getElementById("sectionTitle");
-  const paginationEl = document.getElementById("paginationBar");
-  const clearSavedBtn = document.getElementById("clearSavedBtn");
-
-  clearSavedBtn.style.display = viewMode === "saved" && favoriteIds.size > 0 ? "inline-flex" : "none";
-
-  if (viewMode === "saved") {
-    titleEl.textContent = activeLanguage === "All" ? "Saved / Favorite Books" : `Saved ${activeLanguage} Books`;
-  } else {
-    titleEl.textContent = activeLanguage === "All" ? "Available Free Books" : `${activeLanguage} Beginner to Pro Books`;
-  }
-
-  if (filteredBooks.length === 0) {
-    countEl.textContent = "0 results";
-    paginationEl.innerHTML = "";
-    if (viewMode === "saved" && favoriteIds.size === 0) {
-      grid.innerHTML = `
-        <div class="no-results">
-          <h3>No saved books yet</h3>
-          <p>Click <strong>&#9734; Save</strong> on any PDF in the store to bookmark it here for quick access.</p>
-          <button type="button" class="btn btn-primary btn-sm" onclick="setViewMode('all')">Browse All Books</button>
-        </div>
-      `;
-    } else {
-      grid.innerHTML = `
-        <div class="no-results">
-          <h3>No results found</h3>
-          <p>No free PDF matches "<strong>${escapeHtml(rawQuery)}</strong>". Try a different keyword or language.</p>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="clearSearch()">Clear search</button>
-        </div>
-      `;
+    function updateSavedCount() {
+      const badge = document.getElementById("savedCount");
+      if (badge) badge.textContent = favoriteIds.size.toLocaleString();
     }
-    return;
-  }
 
-  countEl.textContent = `${filteredBooks.length.toLocaleString()} ${viewMode === "saved" ? "saved" : "free"} book${filteredBooks.length === 1 ? "" : "s"}`;
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const pageItems = filteredBooks.slice(start, start + PAGE_SIZE);
-
-  grid.innerHTML = pageItems.map((book) => {
-    const isSaved = favoriteIds.has(book.id);
-    return `
-      <article class="book-card">
-        <div class="book-cover">
-          <div class="book-badge-row">
-            <span class="lang-tag">${escapeHtml(book.lang || "PDF")}</span>
-            <span class="free-tag">FREE &bull; BEG-PRO</span>
-          </div>
-          <div class="book-cover-title">${escapeHtml(book.title)}</div>
-        </div>
-        <div class="book-body">
-          <div class="book-meta">
-            <span>By ${escapeHtml(book.author)}</span>
-            <span class="file-size">${escapeHtml(getBookSizeLabel(book))}</span>
-          </div>
-          <p class="book-desc">${escapeHtml(book.desc)}</p>
-          <div class="book-footer">
-            <button class="btn btn-secondary btn-sm btn-grow" onclick="openPreview('${escapeAttr(book.id)}')">Read PDF</button>
-            <button class="btn btn-primary btn-sm btn-grow" onclick="downloadPdf('${escapeAttr(book.id)}')">Download PDF</button>
-            <button class="btn btn-fav btn-sm ${isSaved ? "saved" : ""}" title="${isSaved ? "Remove from Saved" : "Save to Favorites"}" onclick="toggleFavorite('${escapeAttr(book.id)}')">${isSaved ? "&#9733; Saved" : "&#9734; Save"}</button>
-            <button class="btn btn-danger btn-sm" title="Owner delete" onclick="requestDelete('${escapeAttr(book.id)}')">Delete</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  paginationEl.innerHTML = `
-    <button class="btn btn-secondary btn-sm" ${currentPage <= 1 ? "disabled" : ""} onclick="goToPage(1)">&laquo; First</button>
-    <button class="btn btn-secondary btn-sm" ${currentPage <= 1 ? "disabled" : ""} onclick="goToPage(${currentPage - 1})">&larr; Prev</button>
-    <span class="page-info">Page ${currentPage} of ${totalPages.toLocaleString()}</span>
-    <button class="btn btn-secondary btn-sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="goToPage(${currentPage + 1})">Next &rarr;</button>
-    <button class="btn btn-secondary btn-sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="goToPage(${totalPages})">Last &raquo;</button>
-  `;
-}
-
-function goToPage(page) {
-  currentPage = page;
-  applyFiltersAndRender();
-  window.scrollTo({ top: document.querySelector(".store-section").offsetTop - 80, behavior: "smooth" });
-}
-
-function findBookById(id) {
-  return customBooks.find((b) => b.id === id) || catalogBooks.find((b) => b.id === id);
-}
-
-function downloadPdf(id) {
-  const book = findBookById(id);
-  const blob = getBookBlob(book);
-  if (!blob) return;
-  const blobUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = blobUrl;
-  link.download = book.fileName || `${book.title.replace(/\s+/g, "-")}.pdf`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  showToast(`Downloading "${book.title}" (${formatSizeMB(blob.size)})`);
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-}
-
-function openPreview(id) {
-  const book = findBookById(id);
-  const blob = getBookBlob(book);
-  if (!blob) return;
-  closeModals();
-  activeBlobUrl = URL.createObjectURL(blob);
-  document.getElementById("previewTitle").textContent = `${book.title} (${formatSizeMB(blob.size)})`;
-  document.getElementById("pdfViewer").src = activeBlobUrl;
-  document.getElementById("previewOpenTabBtn").onclick = () => window.open(activeBlobUrl, "_blank");
-  document.getElementById("previewDownloadBtn").onclick = () => downloadPdf(book.id);
-  document.getElementById("previewModal").classList.add("open");
-}
-
-function openModal(id) {
-  closeModals();
-  document.getElementById(id).classList.add("open");
-}
-
-function closeModals() {
-  document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
-  document.getElementById("authError").textContent = "";
-  document.getElementById("uploadError").textContent = "";
-  document.getElementById("pdfViewer").src = "about:blank";
-  if (activeBlobUrl) {
-    URL.revokeObjectURL(activeBlobUrl);
-    activeBlobUrl = null;
-  }
-}
-
-function openAuthModal(action, bookId = null) {
-  pendingAction = action;
-  bookToDeleteId = bookId;
-  document.getElementById("secretInput").value = "";
-  if (action === "delete") {
-    document.getElementById("authModalTitle").textContent = "Confirm Delete (Owner Only)";
-    document.getElementById("authSubmitBtn").textContent = "Delete Book";
-    document.getElementById("authSubmitBtn").className = "btn btn-danger";
-  } else {
-    document.getElementById("authModalTitle").textContent = "Owner Verification";
-    document.getElementById("authSubmitBtn").textContent = "Unlock Upload";
-    document.getElementById("authSubmitBtn").className = "btn btn-primary";
-  }
-  openModal("authModal");
-  setTimeout(() => document.getElementById("secretInput").focus(), 50);
-}
-
-function requestDelete(id) {
-  openAuthModal("delete", id);
-}
-
-async function verifySecret(e) {
-  e.preventDefault();
-  const input = document.getElementById("secretInput").value.trim();
-  if (input !== SECRET_CODE) {
-    document.getElementById("authError").textContent = "Invalid secret code.";
-    return;
-  }
-  if (pendingAction === "upload") {
-    openModal("uploadModal");
-  } else if (pendingAction === "delete" && bookToDeleteId) {
-    try {
-      await deleteBookFromDb(bookToDeleteId);
-    } catch (err) {}
-    if (favoriteIds.has(bookToDeleteId)) {
-      favoriteIds.delete(bookToDeleteId);
+    function toggleFavorite(id) {
+      const book = findBookById(id);
+      if (!book) return;
+      if (favoriteIds.has(id)) { favoriteIds.delete(id); showToast(`Removed "${book.title}" from Saved Books`); }
+      else { favoriteIds.add(id); showToast(`Saved "${book.title}" to Favorites`); }
       saveFavorites();
+      applyFiltersAndRender();
     }
-    if (bookToDeleteId.startsWith("cat-")) {
-      markIdDeleted(bookToDeleteId);
-      catalogBooks = catalogBooks.filter((b) => b.id !== bookToDeleteId);
-    } else {
-      customBooks = customBooks.filter((b) => b.id !== bookToDeleteId);
+
+    function clearAllFavorites() {
+      if (favoriteIds.size === 0) return;
+      const count = favoriteIds.size;
+      if (!confirm(`Remove all ${count.toLocaleString()} saved book${count === 1 ? "" : "s"} from your Favorites?`)) return;
+      favoriteIds.clear(); saveFavorites(); currentPage = 1; applyFiltersAndRender(); showToast("Cleared all saved books.");
     }
-    applyFiltersAndRender();
-    closeModals();
-    showToast("Book deleted from store.");
-  }
-}
 
-async function handleUpload(e) {
-  e.preventDefault();
-  const file = document.getElementById("pdfFile").files[0];
-  const errEl = document.getElementById("uploadError");
-  if (!file || file.type !== "application/pdf") {
-    errEl.textContent = "Please select a valid PDF file.";
-    return;
-  }
-  const newBook = {
-    id: `book-${Date.now()}`,
-    title: document.getElementById("bookTitle").value.trim(),
-    author: document.getElementById("bookAuthor").value.trim(),
-    lang: document.getElementById("bookLang").value,
-    level: "Uploaded",
-    desc: document.getElementById("bookDesc").value.trim(),
-    pdfBlob: file,
-    fileName: file.name,
-    isGenerated: false,
-    createdAt: Date.now()
-  };
-  try {
-    await putBookInDb(newBook);
-    customBooks.unshift(newBook);
-    currentPage = 1;
-    applyFiltersAndRender();
-    document.getElementById("uploadForm").reset();
-    closeModals();
-    showToast("Free PDF published successfully!");
-  } catch (err) {
-    errEl.textContent = "Could not save PDF to browser storage.";
-  }
-}
+    function setViewMode(mode) {
+      viewMode = mode; currentPage = 1;
+      document.getElementById("tabAll").classList.toggle("active", mode === "all");
+      document.getElementById("tabSaved").classList.toggle("active", mode === "saved");
+      applyFiltersAndRender();
+    }
 
-function clearSearch() {
-  const searchInput = document.getElementById("searchInput");
-  searchInput.value = "";
-  document.getElementById("searchClearBtn").classList.remove("visible");
-  currentPage = 1;
-  applyFiltersAndRender();
-  searchInput.focus();
-}
+    function setSortMode(mode) { sortMode = mode; currentPage = 1; applyFiltersAndRender(); }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[m]));
-}
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => { if (!e.target.result.objectStoreNames.contains(STORE_NAME)) e.target.result.createObjectStore(STORE_NAME, { keyPath: "id" }); };
+        req.onsuccess = () => { dbInstance = req.result; resolve(dbInstance); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function getAllBooksFromDb() { const db = await openDb(); return new Promise((res, rej) => { const r = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); }
+    async function putBookInDb(book) { const db = await openDb(); return new Promise((res, rej) => { const r = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(book); r.onsuccess = () => res(); r.onerror = () => rej(r.error); }); }
+    async function deleteBookFromDb(id) { const db = await openDb(); return new Promise((res, rej) => { const r = db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).delete(id); r.onsuccess = () => res(); r.onerror = () => rej(r.error); }); }
+    function getDeletedIds() { try { const l = JSON.parse(localStorage.getItem(DELETED_KEY)); return new Set(Array.isArray(l) ? l : []); } catch { return new Set(); } }
+    function markIdDeleted(id) { const ids = getDeletedIds(); ids.add(id); try { localStorage.setItem(DELETED_KEY, JSON.stringify([...ids])); } catch {} }
 
-function escapeAttr(str) {
-  return String(str).replace(/'/g, "\\'");
-}
+    function getTrackForTopicIndex(idx) {
+      if (idx < 5) return "Core & Syntax";
+      if (idx < 9) return "Systems & Memory";
+      if (idx < 14) return "Concurrency & I/O";
+      return "Architecture & Security";
+    }
 
-document.getElementById("searchInput").addEventListener("input", (e) => {
-  document.getElementById("searchClearBtn").classList.toggle("visible", e.target.value.length > 0);
-  currentPage = 1;
-  applyFiltersAndRender();
-});
+    function generateCatalog() {
+      const deleted = getDeletedIds(), list = [];
+      for (let i = 0; i < CATALOG_TOTAL; i++) {
+        const id = `cat-${i + 1}`;
+        if (deleted.has(id)) continue;
+        const lang = LANGUAGES[i % LANGUAGES.length];
+        const topicIdx = Math.floor(i / LANGUAGES.length) % TOPICS.length;
+        const topic = TOPICS[topicIdx];
+        const track = getTrackForTopicIndex(topicIdx);
+        const format = FORMATS[(i * 3) % FORMATS.length];
+        const author = AUTHORS[i % AUTHORS.length];
+        const edition = Math.floor(i / 200) + 1;
+        const vol = (i % 50) + 1;
+        const title = `${lang}: ${topic.split(":")[0]} — ${format} (Vol. ${vol})`;
+        const fileName = `${lang.replace(/[^a-zA-Z0-9]/g, "-")}-Vol-${vol}.pdf`;
+        list.push({
+          id, title, author, lang, topic, track, edition, vol,
+          desc: `12-page guide covering ${topic.toLowerCase()} in ${lang}, paired with runtime notes, edge cases, and production checklists.`,
+          fileName, isGenerated: true, pages: 12, createdAt: -i
+        });
+      }
+      return list;
+    }
 
-document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "d") {
-    e.preventDefault();
-    openAuthModal("upload");
-  }
-  if (e.key === "Escape") {
-    closeModals();
-  }
-});
+    function pdfEscape(str) { return String(str).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/[^\x20-\x7E]/g, " "); }
+    function wrapText(text, maxChars) {
+      const words = String(text).split(/\s+/), lines = [];
+      let line = "";
+      for (const w of words) {
+        if ((line + " " + w).trim().length <= maxChars) line = (line + " " + w).trim();
+        else { if (line) lines.push(line); line = w; }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+    function buildPageStream(lines, pageNum, totalPages, book) {
+      const ops = ["BT", "/F1 9 Tf", "50 760 Td", `(${pdfEscape("KuaduCode FREE  |  " + book.lang + "  |  " + (book.track || "General") + "  |  Ed. " + book.edition)}) Tj`, "0 -10 Td", `(${pdfEscape("--------------------------------------------------------------------------------")}) Tj`];
+      let yShift = -22;
+      for (const item of lines) { ops.push(`0 ${yShift} Td`, `/F1 ${item.size} Tf`, `(${pdfEscape(item.text)}) Tj`); yShift = -item.gap; }
+      ops.push("ET", "BT /F1 9 Tf 50 38 Td", `(${pdfEscape("Page " + pageNum + " of " + totalPages + "  |  " + book.title)}) Tj`, "ET");
+      return ops.join("\n");
+    }
+    function addWrapped(arr, text, size = 10.5, gap = 15, max = 82) { for (const l of wrapText(text, max)) arr.push({ text: l, size, gap }); }
 
-async function initStore() {
-  loadFavorites();
-  updateSavedCount();
-  try {
-    customBooks = (await getAllBooksFromDb()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  } catch (err) {
-    customBooks = [];
-  }
-  catalogBooks = generateCatalog();
-  renderFilterBar();
-  applyFiltersAndRender();
-}
+    function createRichPdfBlob(book) {
+      const adv = LANG_ADVANCED_NOTES[book.lang] || { memory: "", concurrency: "", pitfalls: "" };
+      const page1 = [{ text: book.title, size: 16, gap: 22 }, { text: `Author: ${book.author}  |  Track: ${book.track || "General"}`, size: 10.5, gap: 18 }, { text: `Language: ${book.lang}  |  Topic: ${book.topic}`, size: 10.5, gap: 22 }, { text: "Overview", size: 12.5, gap: 16 }];
+      addWrapped(page1, LANG_NOTES[book.lang] || "");
+      const page2 = [{ text: "PART 1: CORE CONCEPTS & SYNTAX", size: 13, gap: 20 }];
+      (LANG_BEGINNER[book.lang] || []).forEach((l) => page2.push({ text: l, size: 10, gap: 15 }));
+      const page5 = [{ text: "PART 2: MODULAR PATTERNS", size: 13, gap: 20 }];
+      (LANG_INTERMEDIATE[book.lang] || []).forEach((l) => page5.push({ text: l, size: 10, gap: 15 }));
+      const page8 = [{ text: "PART 3: PRODUCTION & CONCURRENCY", size: 13, gap: 20 }];
+      (LANG_ADVANCED[book.lang] || []).forEach((l) => page8.push({ text: l, size: 10, gap: 15 }));
+      const page10 = [{ text: "ADVANCED LANGUAGE NOTES", size: 13, gap: 20 }, { text: "Memory & Allocation:", size: 11.5, gap: 15 }];
+      addWrapped(page10, adv.memory);
+      page10.push({ text: "Concurrency Model:", size: 11.5, gap: 15 });
+      addWrapped(page10, adv.concurrency);
+      page10.push({ text: "Common Pitfalls:", size: 11.5, gap: 15 });
+      addWrapped(page10, adv.pitfalls);
 
-initStore();
-</script>
+      const pages = [page1, page2, page2, page5, page5, page5, page8, page8, page10, page10, page1, page10];
+      const totalPages = pages.length, objects = [];
+      objects.push("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n");
+      const kidsRefs = pages.map((_, idx) => `${4 + idx * 2} 0 R`).join(" ");
+      objects.push(`2 0 obj << /Type /Pages /Kids [${kidsRefs}] /Count ${totalPages} >> endobj\n`);
+      objects.push("3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n");
+      for (let i = 0; i < totalPages; i++) {
+        const stream = buildPageStream(pages[i], i + 1, totalPages, book);
+        objects.push(`${4 + i * 2} 0 obj << /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 612 792] /Contents ${5 + i * 2} 0 R >> endobj\n`);
+        objects.push(`${5 + i * 2} 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj\n`);
+      }
+      const header = "%PDF-1.4\n"; let offset = header.length; const offsets = [0]; let body = "";
+      for (const obj of objects) { offsets.push(offset); body += obj; offset += obj.length; }
+      const xrefStart = offset, pad = (n) => String(n).padStart(10, "0");
+      let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) xref += `${pad(offsets[i])} 00000 n \n`;
+      return new Blob([header + body + xref + `trailer << /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`], { type: "application/pdf" });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(","), mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
+      const binary = atob(parts[1]), bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+    function getBookBlob(book) {
+      if (!book) return null;
+      if (book.pdfBlob instanceof Blob) return book.pdfBlob;
+      if (book.pdfUrl) return dataUrlToBlob(book.pdfUrl);
+      if (book.isGenerated) return createRichPdfBlob(book);
+      return null;
+    }
+    function formatSizeMB(bytes) { const mb = bytes / (1024 * 1024); return mb < 0.01 ? `${mb.toFixed(3)} MB` : `${mb.toFixed(2)} MB`; }
+    function getBookSizeLabel(book) { if (book.isGenerated) return `${book.pages} pages PDF`; const blob = getBookBlob(book); return blob ? formatSizeMB(blob.size) : "PDF"; }
+
+    function renderFilterBar() {
+      document.getElementById("filterBar").innerHTML = ["All", ...LANGUAGES].map((lang) =>
+        `<button type="button" class="filter-pill ${activeLanguage === lang ? "active" : ""}" onclick="setLanguage('${escapeAttr(lang)}')">${escapeHtml(lang)}</button>`
+      ).join("");
+      document.getElementById("levelBar").innerHTML = TRACKS.map((track) =>
+        `<button type="button" class="level-pill ${activeTrack === track ? "active" : ""}" onclick="setTrack('${escapeAttr(track)}')">${escapeHtml(track)}</button>`
+      ).join("");
+    }
+    function setLanguage(lang) { activeLanguage = lang; currentPage = 1; renderFilterBar(); applyFiltersAndRender(); }
+    function setTrack(track) { activeTrack = track; currentPage = 1; renderFilterBar(); applyFiltersAndRender(); }
+
+    function applyFiltersAndRender() {
+      const rawQuery = document.getElementById("searchInput").value.trim(), query = rawQuery.toLowerCase();
+      const allBooks = [...customBooks, ...catalogBooks];
+      filteredBooks = allBooks.filter((b) => {
+        if (viewMode === "saved" && !favoriteIds.has(b.id)) return false;
+        if (activeLanguage !== "All" && (b.lang || "Python") !== activeLanguage) return false;
+        if (activeTrack !== "All Tracks" && b.track && b.track !== activeTrack) return false;
+        if (!query) return true;
+        const adv = LANG_ADVANCED_NOTES[b.lang] || {};
+        return [b.title, b.author, b.lang, b.topic, b.track, b.desc, LANG_NOTES[b.lang], adv.memory, adv.concurrency, adv.pitfalls]
+          .some((field) => field && String(field).toLowerCase().includes(query));
+      });
+
+      if (sortMode === "title-asc") filteredBooks.sort((a, b) => a.title.localeCompare(b.title));
+      if (sortMode === "lang-asc") filteredBooks.sort((a, b) => (a.lang || "").localeCompare(b.lang || "") || a.title.localeCompare(b.title));
+
+      const totalPages = Math.max(1, Math.ceil(filteredBooks.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const grid = document.getElementById("booksGrid"), countEl = document.getElementById("bookCount"), titleEl = document.getElementById("sectionTitle"), paginationEl = document.getElementById("paginationBar");
+      document.getElementById("clearSavedBtn").style.display = viewMode === "saved" && favoriteIds.size > 0 ? "inline-flex" : "none";
+
+      titleEl.textContent = viewMode === "saved"
+        ? (activeLanguage === "All" ? "Saved / Favorite Books" : `Saved ${activeLanguage} Books`)
+        : (activeLanguage === "All" ? "Available Free Books" : `${activeLanguage} Books`);
+
+      if (filteredBooks.length === 0) {
+        countEl.textContent = "0 results"; paginationEl.innerHTML = "";
+        grid.innerHTML = viewMode === "saved" && favoriteIds.size === 0
+          ? `<div class="no-results"><h3>No saved books yet</h3><p>Click <strong>&#9734; Save</strong> on any PDF to bookmark it here.</p><button type="button" class="btn btn-primary btn-sm" onclick="setViewMode('all')">Browse All Books</button></div>`
+          : `<div class="no-results"><h3>No results found</h3><p>No PDF matches "<strong>${escapeHtml(rawQuery)}</strong>" with the active filters.</p><button type="button" class="btn btn-secondary btn-sm" onclick="resetAllFilters()">Reset filters</button></div>`;
+        return;
+      }
+
+      countEl.textContent = `${filteredBooks.length.toLocaleString()} ${viewMode === "saved" ? "saved" : "free"} book${filteredBooks.length === 1 ? "" : "s"}`;
+      const start = (currentPage - 1) * PAGE_SIZE, pageItems = filteredBooks.slice(start, start + PAGE_SIZE);
+
+      grid.innerHTML = pageItems.map((book) => {
+        const isSaved = favoriteIds.has(book.id);
+        const adv = LANG_ADVANCED_NOTES[book.lang] || {};
+        return `
+          <article class="book-card">
+            <div class="book-cover">
+              <div class="book-badge-row">
+                <span class="lang-tag">${escapeHtml(book.lang || "PDF")}</span>
+                <span class="free-tag">FREE &bull; ${escapeHtml(book.track || "PDF")}</span>
+              </div>
+              <div class="book-cover-title">${escapeHtml(book.title)}</div>
+            </div>
+            <div class="book-body">
+              <div class="book-meta">
+                <span>By ${escapeHtml(book.author)}</span>
+                <span class="file-size">${escapeHtml(getBookSizeLabel(book))}</span>
+              </div>
+              <p class="book-desc">${escapeHtml(book.desc)}</p>
+              ${adv.concurrency ? `<div class="note-snippet"><strong>Advanced Note</strong>${escapeHtml(adv.concurrency)}</div>` : ""}
+              <div class="book-footer">
+                <button class="btn btn-secondary btn-sm btn-grow" onclick="openPreview('${escapeAttr(book.id)}')">Read PDF</button>
+                <button class="btn btn-primary btn-sm btn-grow" onclick="downloadPdf('${escapeAttr(book.id)}')">Download</button>
+                <button class="btn btn-fav btn-sm ${isSaved ? "saved" : ""}" title="${isSaved ? "Remove from Saved" : "Save to Favorites"}" onclick="toggleFavorite('${escapeAttr(book.id)}')">${isSaved ? "&#9733; Saved" : "&#9734; Save"}</button>
+                <button class="btn btn-danger btn-sm" title="Owner delete" onclick="requestDelete('${escapeAttr(book.id)}')">Delete</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      paginationEl.innerHTML = `
+        <button class="btn btn-secondary btn-sm" ${currentPage <= 1 ? "disabled" : ""} onclick="goToPage(1)">&laquo; First</button>
+        <button class="btn btn-secondary btn-sm" ${currentPage <= 1 ? "disabled" : ""} onclick="goToPage(${currentPage - 1})">&larr; Prev</button>
+        <span class="page-info">Page ${currentPage} of ${totalPages.toLocaleString()}</span>
+        <button class="btn btn-secondary btn-sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="goToPage(${currentPage + 1})">Next &rarr;</button>
+        <button class="btn btn-secondary btn-sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="goToPage(${totalPages})">Last &raquo;</button>`;
+    }
+
+    function resetAllFilters() {
+      activeLanguage = "All"; activeTrack = "All Tracks"; sortMode = "default"; currentPage = 1;
+      document.getElementById("sortSelect").value = "default";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchClearBtn").classList.remove("visible");
+      renderFilterBar(); applyFiltersAndRender();
+    }
+
+    function goToPage(page) { currentPage = page; applyFiltersAndRender(); window.scrollTo({ top: document.querySelector(".store-section").offsetTop - 80, behavior: "smooth" }); }
+    function findBookById(id) { return customBooks.find((b) => b.id === id) || catalogBooks.find((b) => b.id === id); }
+
+    function downloadPdf(id) {
+      const book = findBookById(id), blob = getBookBlob(book);
+      if (!blob) return;
+      const blobUrl = URL.createObjectURL(blob), link = document.createElement("a");
+      link.href = blobUrl; link.download = book.fileName || `${book.title.replace(/\s+/g, "-")}.pdf`;
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      showToast(`Downloading "${book.title}" (${formatSizeMB(blob.size)})`);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    }
+
+    function openPreview(id) {
+      const book = findBookById(id), blob = getBookBlob(book);
+      if (!blob) return;
+      closeModals(); activeBlobUrl = URL.createObjectURL(blob);
+      document.getElementById("previewTitle").textContent = `${book.title} (${formatSizeMB(blob.size)})`;
+      document.getElementById("pdfViewer").src = activeBlobUrl;
+      document.getElementById("previewOpenTabBtn").onclick = () => window.open(activeBlobUrl, "_blank");
+      document.getElementById("previewDownloadBtn").onclick = () => downloadPdf(book.id);
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function openModal(id) { closeModals(); document.getElementById(id).classList.add("open"); }
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+      document.getElementById("authError").textContent = ""; document.getElementById("uploadError").textContent = "";
+      document.getElementById("pdfViewer").src = "about:blank";
+      if (activeBlobUrl) { URL.revokeObjectURL(activeBlobUrl); activeBlobUrl = null; }
+    }
+
+    function openAuthModal(action, bookId = null) {
+      pendingAction = action; bookToDeleteId = bookId; document.getElementById("secretInput").value = "";
+      const isDel = action === "delete";
+      document.getElementById("authModalTitle").textContent = isDel ? "Confirm Delete (Owner Only)" : "Owner Verification";
+      document.getElementById("authSubmitBtn").textContent = isDel ? "Delete Book" : "Unlock Upload";
+      document.getElementById("authSubmitBtn").className = isDel ? "btn btn-danger" : "btn btn-primary";
+      openModal("authModal"); setTimeout(() => document.getElementById("secretInput").focus(), 50);
+    }
+    function requestDelete(id) { openAuthModal("delete", id); }
+
+    async function verifySecret(e) {
+      e.preventDefault();
+      if (document.getElementById("secretInput").value.trim() !== SECRET_CODE) { document.getElementById("authError").textContent = "Invalid secret code."; return; }
+      if (pendingAction === "upload") { openModal("uploadModal"); }
+      else if (pendingAction === "delete" && bookToDeleteId) {
+        try { await deleteBookFromDb(bookToDeleteId); } catch {}
+        if (favoriteIds.has(bookToDeleteId)) { favoriteIds.delete(bookToDeleteId); saveFavorites(); }
+        if (bookToDeleteId.startsWith("cat-")) { markIdDeleted(bookToDeleteId); catalogBooks = catalogBooks.filter((b) => b.id !== bookToDeleteId); }
+        else { customBooks = customBooks.filter((b) => b.id !== bookToDeleteId); }
+        applyFiltersAndRender(); closeModals(); showToast("Book deleted from store.");
+      }
+    }
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      const file = document.getElementById("pdfFile").files[0], errEl = document.getElementById("uploadError");
+      if (!file || file.type !== "application/pdf") { errEl.textContent = "Please select a valid PDF file."; return; }
+      const newBook = {
+        id: `book-${Date.now()}`, title: document.getElementById("bookTitle").value.trim(), author: document.getElementById("bookAuthor").value.trim(),
+        lang: document.getElementById("bookLang").value, track: "Uploaded", desc: document.getElementById("bookDesc").value.trim(),
+        pdfBlob: file, fileName: file.name, isGenerated: false, createdAt: Date.now()
+      };
+      try { await putBookInDb(newBook); customBooks.unshift(newBook); currentPage = 1; applyFiltersAndRender(); document.getElementById("uploadForm").reset(); closeModals(); showToast("Free PDF published successfully!"); }
+      catch { errEl.textContent = "Could not save PDF to browser storage."; }
+    }
+
+    function clearSearch() { const s = document.getElementById("searchInput"); s.value = ""; document.getElementById("searchClearBtn").classList.remove("visible"); currentPage = 1; applyFiltersAndRender(); s.focus(); }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    function escapeAttr(str) { return String(str).replace(/'/g, "\\'"); }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => { document.getElementById("searchClearBtn").classList.toggle("visible", e.target.value.length > 0); currentPage = 1; applyFiltersAndRender(); });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "d") { e.preventDefault(); openAuthModal("upload"); }
+      if (e.key === "Escape") closeModals();
+    });
+
+    async function initStore() {
+      loadFavorites(); updateSavedCount();
+      try { customBooks = (await getAllBooksFromDb()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); } catch { customBooks = []; }
+      catalogBooks = generateCatalog(); renderFilterBar(); applyFiltersAndRender();
+    }
+    initStore();
+  </script>
 </body>
 </html>
